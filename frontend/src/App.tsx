@@ -124,7 +124,7 @@ export default function App() {
       ) : showLanding ? (
         <LandingPage onGetStarted={handleGetStarted} darkMode={darkMode} setDarkMode={setDarkMode} />
       ) : (
-        <AuthPage onLogin={handleLogin} darkMode={darkMode} setDarkMode={setDarkMode} fontSize={fontSize} onBack={() => setShowLanding(true)} />
+        <AuthPage onLogin={handleLogin} darkMode={darkMode} setDarkMode={setDarkMode} fontSize={fontSize} onBack={() => setShowLanding(true)} onHome={handleHome} />
       )}
     </div>
   );
