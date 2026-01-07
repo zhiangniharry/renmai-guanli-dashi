@@ -1125,11 +1125,21 @@ function ContactModal({ contact, darkMode, fontSize, onSave, onClose }: { contac
 // ==================== Schedule Panel ====================
 function SchedulePanel({ user, darkMode, fontSize }: { user: User; darkMode: boolean; fontSize: FontSize }) {
   const [schedules, setSchedules] = useState<Schedule[]>([]);
+  const [contacts, setContacts] = useState<Contact[]>([]);
   const [filter, setFilter] = useState<'today' | '3days' | '7days' | 'overdue' | 'all'>('today');
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
   const [editingSchedule, setEditingSchedule] = useState<Schedule | null>(null);
   const fs = fontSizeClasses[fontSize];
+
+  const fetchContacts = async () => {
+    try {
+      const data = await api(`/api/contacts?username=${user.username}`);
+      setContacts(data.contacts);
+    } catch (err) {
+      console.error(err);
+    }
+  };
 
   const fetchSchedules = async () => {
     try {
@@ -1145,6 +1155,7 @@ function SchedulePanel({ user, darkMode, fontSize }: { user: User; darkMode: boo
 
   useEffect(() => {
     fetchSchedules();
+    fetchContacts();
   }, []);
 
   // Filter schedules based on selected filter - non-overlapping ranges
@@ -1191,13 +1202,97 @@ function SchedulePanel({ user, darkMode, fontSize }: { user: User; darkMode: boo
 
   const filteredSchedules = getFilteredSchedules();
 
-  const handleComplete = async (id: number) => {
+  const [interactionModal, setInteractionModal] = useState<{
+    show: boolean;
+    scheduleId: number | null;
+    contactName: string;
+    taskContent: string;
+  }>({
+    show: false,
+    scheduleId: null,
+    contactName: '',
+    taskContent: '',
+  });
+  const [interactionData, setInteractionData] = useState({
+    chatSummary: '',
+    nextActionPlan: '',
+    nextContactDate: '',
+  });
+
+  const handleComplete = async (id: number, content: string) => {
+    // Check if the task content contains any contact name
+    const contactNames = contacts.map(c => c.name);
+    const foundContact = contactNames.find(name => 
+      content.toLowerCase().includes(name.toLowerCase())
+    );
+    
+    if (foundContact) {
+      // Show interaction modal
+      setInteractionModal({
+        show: true,
+        scheduleId: id,
+        contactName: foundContact,
+        taskContent: content,
+      });
+      // Reset interaction data
+      setInteractionData({
+        chatSummary: '',
+        nextActionPlan: '',
+        nextContactDate: '',
+      });
+    } else {
+      // Complete normally
+      try {
+        await api(`/api/schedule/${id}/complete?username=${user.username}`, { method: 'POST' });
+        fetchSchedules();
+      } catch (err) {
+        console.error(err);
+      }
+    }
+  };
+
+  const handleInteractionConfirm = async () => {
+    if (!interactionModal.scheduleId) return;
+    
     try {
-      await api(`/api/schedule/${id}/complete?username=${user.username}`, { method: 'POST' });
+      await api(`/api/schedule/${interactionModal.scheduleId}/complete_with_interaction?username=${user.username}`, {
+        method: 'POST',
+        body: JSON.stringify({
+          contact_name: interactionModal.contactName,
+          chat_summary: interactionData.chatSummary,
+          next_action_plan: interactionData.nextActionPlan,
+          next_contact_date: interactionData.nextContactDate || null,
+          create_follow_up: true,
+        }),
+      });
+      setInteractionModal({ show: false, scheduleId: null, contactName: '', taskContent: '' });
+      fetchSchedules();
+      // Refresh contacts to show updated information
+      fetchContacts();
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  const handleCompleteWithoutFollowUp = async () => {
+    if (!interactionModal.scheduleId) return;
+    
+    try {
+      await api(`/api/schedule/${interactionModal.scheduleId}/complete?username=${user.username}`, { method: 'POST' });
+      setInteractionModal({ show: false, scheduleId: null, contactName: '', taskContent: '' });
       fetchSchedules();
     } catch (err) {
       console.error(err);
     }
+  };
+
+  const handleQuickDate = (days: number) => {
+    const date = new Date();
+    date.setDate(date.getDate() + days);
+    setInteractionData(prev => ({
+      ...prev,
+      nextContactDate: date.toISOString().split('T')[0],
+    }));
   };
 
   const handleDelete = async (id: number) => {
@@ -1300,7 +1395,7 @@ function SchedulePanel({ user, darkMode, fontSize }: { user: User; darkMode: boo
                 >
                   <div className="flex items-center gap-4">
                     <button
-                      onClick={() => handleComplete(schedule.id!)}
+                      onClick={() => handleComplete(schedule.id!, schedule.content)}
                       disabled={schedule.status === 'Done'}
                       className={`w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all ${schedule.status === 'Done' ? 'bg-green-500 border-green-500' : 'border-gray-400 hover:border-indigo-500'}`}
                     >
@@ -1341,7 +1436,7 @@ function SchedulePanel({ user, darkMode, fontSize }: { user: User; darkMode: boo
         )}
       </div>
 
-      {/* Modal */}
+      {/* Schedule Modal */}
       {showModal && (
         <ScheduleModal
           schedule={editingSchedule}
@@ -1350,6 +1445,101 @@ function SchedulePanel({ user, darkMode, fontSize }: { user: User; darkMode: boo
           onSave={handleSave}
           onClose={() => { setShowModal(false); setEditingSchedule(null); }}
         />
+      )}
+
+      {/* Interaction Modal */}
+      {interactionModal.show && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className={`w-full max-w-lg rounded-2xl p-6 ${darkMode ? 'bg-gray-900' : 'bg-white'} max-h-[90vh] overflow-y-auto`}>
+            <h2 className={`${fs.lg} font-bold mb-4`}>Complete Task with {interactionModal.contactName}</h2>
+            <p className={`${fs.sm} mb-6 ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+              Task: {interactionModal.taskContent}
+            </p>
+            
+            <div className="space-y-4">
+              {/* Chat Summary */}
+              <div>
+                <label className={`block ${fs.base} font-medium mb-2 ${darkMode ? 'text-gray-300' : 'text-gray-700'}`}>
+                  你们聊了什么？ (What did you talk about?)
+                </label>
+                <textarea
+                  value={interactionData.chatSummary}
+                  onChange={(e) => setInteractionData(prev => ({ ...prev, chatSummary: e.target.value }))}
+                  placeholder="Enter conversation summary..."
+                  rows={3}
+                  className={`w-full px-4 py-3 rounded-xl border ${fs.sm} ${darkMode ? 'bg-gray-800 border-gray-700 text-white' : 'bg-gray-50 border-gray-200'}`}
+                />
+              </div>
+
+              {/* Next Action Plan */}
+              <div>
+                <label className={`block ${fs.base} font-medium mb-2 ${darkMode ? 'text-gray-300' : 'text-gray-700'}`}>
+                  下一次的行动计划是什么？ (Next action plan?)
+                </label>
+                <textarea
+                  value={interactionData.nextActionPlan}
+                  onChange={(e) => setInteractionData(prev => ({ ...prev, nextActionPlan: e.target.value }))}
+                  placeholder="Enter next action plan..."
+                  rows={2}
+                  className={`w-full px-4 py-3 rounded-xl border ${fs.sm} ${darkMode ? 'bg-gray-800 border-gray-700 text-white' : 'bg-gray-50 border-gray-200'}`}
+                />
+              </div>
+
+              {/* Next Contact Date */}
+              <div>
+                <label className={`block ${fs.base} font-medium mb-2 ${darkMode ? 'text-gray-300' : 'text-gray-700'}`}>
+                  下一次计划什么时候聊？ (Next contact date?)
+                </label>
+                <div className="flex flex-wrap gap-2 mb-3">
+                  {[
+                    { label: '+1d', days: 1 },
+                    { label: '+3d', days: 3 },
+                    { label: '+7d', days: 7 },
+                    { label: '+1m', days: 30 },
+                    { label: '+3m', days: 90 },
+                  ].map((btn) => (
+                    <button
+                      key={btn.label}
+                      type="button"
+                      onClick={() => handleQuickDate(btn.days)}
+                      className={`px-3 py-1.5 rounded-lg ${fs.base} ${darkMode ? 'bg-gray-800 hover:bg-gray-700' : 'bg-gray-100 hover:bg-gray-200'}`}
+                    >
+                      {btn.label}
+                    </button>
+                  ))}
+                </div>
+                <input
+                  type="date"
+                  value={interactionData.nextContactDate}
+                  onChange={(e) => setInteractionData(prev => ({ ...prev, nextContactDate: e.target.value }))}
+                  className={`w-full px-4 py-3 rounded-xl border ${fs.sm} ${darkMode ? 'bg-gray-800 border-gray-700 text-white' : 'bg-gray-50 border-gray-200'}`}
+                />
+              </div>
+            </div>
+
+            {/* Buttons */}
+            <div className="flex gap-3 mt-6">
+              <button
+                onClick={() => setInteractionModal({ show: false, scheduleId: null, contactName: '', taskContent: '' })}
+                className={`flex-1 py-3 rounded-xl font-semibold ${fs.sm} ${darkMode ? 'bg-gray-800 hover:bg-gray-700' : 'bg-gray-100 hover:bg-gray-200'}`}
+              >
+                关闭 (Close)
+              </button>
+              <button
+                onClick={handleCompleteWithoutFollowUp}
+                className={`flex-1 py-3 rounded-xl font-semibold ${fs.sm} ${darkMode ? 'bg-gray-800 hover:bg-gray-700' : 'bg-gray-100 hover:bg-gray-200'}`}
+              >
+                标注完成不设置待办 (Complete without follow-up)
+              </button>
+              <button
+                onClick={handleInteractionConfirm}
+                className={`flex-1 py-3 rounded-xl font-semibold ${fs.sm} bg-gradient-to-r from-indigo-500 to-purple-500 text-white`}
+              >
+                确定 (Confirm)
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );
