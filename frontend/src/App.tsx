@@ -444,6 +444,7 @@ function LandingPage({ onGetStarted, darkMode, setDarkMode }: { onGetStarted: ()
           animation: gradient 3s ease infinite;
         }
       `}</style>
+      {/* Note: All references to showManual have been removed */}
 
     </div>
   );
