@@ -331,8 +331,14 @@ async def get_schedule(username: str, days: int = 0, status: str = ""):
         params.extend([today.isoformat(), end_date.isoformat()])
     
     if status:
-        query += " AND status = ?"
-        params.append(status)
+        # Handle different status values
+        # If status is 'pending', we want to exclude finished tasks
+        if status.lower() == 'pending':
+            # Exclude tasks with status 'Done', 'done', 'completed', 'Completed'
+            query += " AND LOWER(status) NOT IN ('done', 'completed')"
+        else:
+            query += " AND LOWER(status) = LOWER(?)"
+            params.append(status)
     
     query += " ORDER BY date ASC, priority DESC"
     cursor.execute(query, params)
@@ -347,9 +353,10 @@ async def get_today_schedule(username: str):
     cursor = conn.cursor()
     today = datetime.now().date().isoformat()
     
+    # Exclude finished tasks
     cursor.execute(
-        "SELECT rowid as id, * FROM schedule WHERE date = ? ORDER BY priority DESC",
-        (today,)
+        "SELECT rowid as id, * FROM schedule WHERE date LIKE ? AND LOWER(status) NOT IN ('done', 'completed') ORDER BY priority DESC",
+        (f"{today}%",)
     )
     schedules = [dict(row) for row in cursor.fetchall()]
     conn.close()

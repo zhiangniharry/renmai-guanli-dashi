@@ -1158,6 +1158,18 @@ function SchedulePanel({ user, darkMode, fontSize }: { user: User; darkMode: boo
     fetchContacts();
   }, []);
 
+  // Helper function to check if a task is finished
+  const isTaskFinished = (status: string): boolean => {
+    const finishedStatuses = ['Done', 'done', 'completed', 'Completed'];
+    return finishedStatuses.includes(status);
+  };
+
+  // Helper function to extract date part from date string
+  const getDatePart = (dateStr: string): string => {
+    // Handle both "YYYY-MM-DD" and "YYYY-MM-DD HH:MM:SS" formats
+    return dateStr.split(' ')[0];
+  };
+
   // Filter schedules based on selected filter - non-overlapping ranges
   const getFilteredSchedules = () => {
     const today = new Date();
@@ -1166,7 +1178,7 @@ function SchedulePanel({ user, darkMode, fontSize }: { user: User; darkMode: boo
     
     const tomorrow = new Date(today);
     tomorrow.setDate(tomorrow.getDate() + 1);
-    // const tomorrowStr = tomorrow.toISOString().split('T')[0];
+    const tomorrowStr = tomorrow.toISOString().split('T')[0];
     
     const day3 = new Date(today);
     day3.setDate(day3.getDate() + 3);
@@ -1177,21 +1189,22 @@ function SchedulePanel({ user, darkMode, fontSize }: { user: User; darkMode: boo
     const day7Str = day7.toISOString().split('T')[0];
 
     return schedules.filter(s => {
-      const scheduleDate = s.date.split(' ')[0]; // Handle datetime format
+      const scheduleDate = getDatePart(s.date);
+      const isFinished = isTaskFinished(s.status);
       
       switch (filter) {
         case 'today':
-          // Only today
-          return scheduleDate === todayStr;
+          // Only today and not finished
+          return scheduleDate === todayStr && !isFinished;
         case '3days':
-          // Tomorrow to day 3 (exclusive of today)
-          return scheduleDate > todayStr && scheduleDate <= day3Str;
+          // Tomorrow to day 3 (exclusive of today) and not finished
+          return scheduleDate > todayStr && scheduleDate <= day3Str && !isFinished;
         case '7days':
-          // Day 4 to day 7 (exclusive of 3 days)
-          return scheduleDate > day3Str && scheduleDate <= day7Str;
+          // Day 4 to day 7 (exclusive of 3 days) and not finished
+          return scheduleDate > day3Str && scheduleDate <= day7Str && !isFinished;
         case 'overdue':
-          // Before today
-          return scheduleDate < todayStr && s.status !== 'Done';
+          // Before today and not finished
+          return scheduleDate < todayStr && !isFinished;
         case 'all':
           return true;
         default:
@@ -1351,7 +1364,11 @@ function SchedulePanel({ user, darkMode, fontSize }: { user: User; darkMode: boo
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   const todayStr = today.toISOString().split('T')[0];
-  const overdueCount = schedules.filter(s => s.date.split(' ')[0] < todayStr && s.status !== 'Done').length;
+  const overdueCount = schedules.filter(s => {
+    const scheduleDate = getDatePart(s.date);
+    const isFinished = isTaskFinished(s.status);
+    return scheduleDate < todayStr && !isFinished;
+  }).length;
 
   return (
     <div className="h-full flex flex-col">
@@ -1399,7 +1416,9 @@ function SchedulePanel({ user, darkMode, fontSize }: { user: User; darkMode: boo
         ) : (
           <div className="space-y-3">
             {filteredSchedules.map(schedule => {
-              const isOverdue = schedule.date.split(' ')[0] < todayStr && schedule.status !== 'Done';
+              const scheduleDate = getDatePart(schedule.date);
+              const isFinished = isTaskFinished(schedule.status);
+              const isOverdue = scheduleDate < todayStr && !isFinished;
               return (
                 <div
                   key={schedule.id}
