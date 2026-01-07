@@ -446,10 +446,10 @@ function Dashboard({ user, onLogout, onHome, darkMode, setDarkMode, fontSize, se
   const fs = fontSizeClasses[fontSize];
 
   const tabs = [
-    { id: 'chat', label: 'AI Chat', icon: '💬' },
-    { id: 'contacts', label: 'Contacts', icon: '👥' },
-    { id: 'schedule', label: 'Schedule', icon: '📅' },
-    ...(user.is_admin ? [{ id: 'admin', label: 'Admin', icon: '⚙️' }] : []),
+    { id: 'chat', label: 'AI 对话', icon: '💬' },
+    { id: 'contacts', label: '联系人', icon: '👥' },
+    { id: 'schedule', label: '日程', icon: '📅' },
+    ...(user.is_admin ? [{ id: 'admin', label: '管理', icon: '⚙️' }] : []),
   ];
 
   return (
@@ -514,7 +514,7 @@ function Dashboard({ user, onLogout, onHome, darkMode, setDarkMode, fontSize, se
                 onClick={onHome}
                 className={`py-2 rounded-lg ${fs.base} transition-all ${darkMode ? 'bg-gray-700 hover:bg-gray-600' : 'bg-white hover:bg-gray-50'}`}
               >
-                🏠 Home
+                🏠 主页
               </button>
               <button
                 onClick={() => setDarkMode(!darkMode)}
@@ -527,7 +527,7 @@ function Dashboard({ user, onLogout, onHome, darkMode, setDarkMode, fontSize, se
               onClick={onLogout}
               className={`w-full py-2 rounded-lg ${fs.base} bg-red-500/20 text-red-400 hover:bg-red-500/30 transition-all`}
             >
-              Logout
+              退出登录
             </button>
           </div>
         </div>
@@ -603,19 +603,19 @@ function ChatPanel({ user, darkMode, fontSize }: { user: User; darkMode: boolean
   };
 
   const suggestions = [
-    "Show me today's tasks",
-    "Who should I contact this week?",
-    "Add a meeting with John tomorrow at 3pm",
-    "Update contact status for Sarah",
+    "显示今天的任务",
+    "这周应该联系谁？",
+    "明天下午3点添加与张三的会议",
+    "更新李四的联系状态",
   ];
 
   return (
     <div className="h-full flex flex-col">
       {/* Header */}
       <div className="mb-6">
-        <h1 className={`${fs.xl} font-bold mb-1`}>AI Assistant</h1>
+        <h1 className={`${fs.xl} font-bold mb-1`}>AI 助手</h1>
         <p className={`${fs.sm} ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
-          Manage your relationships with natural language
+          用自然语言管理您的人际关系
         </p>
       </div>
 
@@ -626,9 +626,9 @@ function ChatPanel({ user, darkMode, fontSize }: { user: User; darkMode: boolean
             <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center mb-4">
               <span className="text-3xl">🤖</span>
             </div>
-            <h2 className={`${fs.lg} font-semibold mb-2`}>How can I help you today?</h2>
+            <h2 className={`${fs.lg} font-semibold mb-2`}>今天需要什么帮助？</h2>
             <p className={`${fs.sm} ${darkMode ? 'text-gray-400' : 'text-gray-500'} mb-6`}>
-              Try one of these suggestions:
+              试试以下建议：
             </p>
             <div className="flex flex-wrap gap-2 justify-center max-w-md">
               {suggestions.map((s, i) => (
@@ -673,7 +673,7 @@ function ChatPanel({ user, darkMode, fontSize }: { user: User; darkMode: boolean
           type="text"
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="Type your message..."
+          placeholder="输入消息..."
           className={`flex-1 px-4 py-3 rounded-xl border transition-all focus:ring-2 focus:ring-indigo-500 ${fs.sm} ${darkMode ? 'bg-gray-900 border-gray-800 text-white' : 'bg-white border-gray-200'}`}
         />
         <button
@@ -681,7 +681,7 @@ function ChatPanel({ user, darkMode, fontSize }: { user: User; darkMode: boolean
           disabled={loading || !input.trim()}
           className={`px-6 py-3 rounded-xl font-semibold bg-gradient-to-r from-indigo-500 to-purple-500 text-white disabled:opacity-50 transition-all hover:shadow-lg hover:shadow-indigo-500/25 ${fs.sm}`}
         >
-          Send
+          发送
         </button>
       </form>
     </div>
@@ -758,16 +758,16 @@ function ContactsPanel({ user, darkMode, fontSize }: { user: User; darkMode: boo
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
-          <h1 className={`${fs.xl} font-bold mb-1`}>Contacts</h1>
+          <h1 className={`${fs.xl} font-bold mb-1`}>联系人</h1>
           <p className={`${fs.sm} ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
-            {contacts.length} contacts total
+            共 {contacts.length} 个联系人
           </p>
         </div>
         <button
           onClick={() => { setEditingContact(null); setShowModal(true); }}
           className={`px-4 py-2 rounded-xl font-semibold bg-gradient-to-r from-indigo-500 to-purple-500 text-white shadow-lg hover:shadow-indigo-500/25 transition-all hover:scale-105 ${fs.sm}`}
         >
-          + Add Contact
+          + 添加联系人
         </button>
       </div>
 
@@ -777,7 +777,7 @@ function ContactsPanel({ user, darkMode, fontSize }: { user: User; darkMode: boo
           type="text"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search contacts..."
+          placeholder="搜索联系人..."
           className={`flex-1 px-4 py-2.5 rounded-xl border transition-all focus:ring-2 focus:ring-indigo-500 ${fs.sm} ${darkMode ? 'bg-gray-900 border-gray-800 text-white' : 'bg-white border-gray-200'}`}
         />
         <select
@@ -785,7 +785,7 @@ function ContactsPanel({ user, darkMode, fontSize }: { user: User; darkMode: boo
           onChange={(e) => setSelectedGroup(e.target.value)}
           className={`px-4 py-2.5 rounded-xl border transition-all focus:ring-2 focus:ring-indigo-500 ${fs.sm} ${darkMode ? 'bg-gray-900 border-gray-800 text-white' : 'bg-white border-gray-200'}`}
         >
-          <option value="all">All Groups</option>
+          <option value="all">全部分组</option>
           {groups.map(g => <option key={g} value={g}>{g}</option>)}
         </select>
       </div>
@@ -799,7 +799,7 @@ function ContactsPanel({ user, darkMode, fontSize }: { user: User; darkMode: boo
         ) : contacts.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-64 text-center">
             <span className="text-5xl mb-4">👥</span>
-            <p className={`${fs.sm} ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>No contacts found</p>
+            <p className={`${fs.sm} ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>未找到联系人</p>
           </div>
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -816,7 +816,7 @@ function ContactsPanel({ user, darkMode, fontSize }: { user: User; darkMode: boo
                     </div>
                     <div>
                       <h3 className={`font-semibold ${fs.sm}`}>{contact.name}</h3>
-                      <p className={`${fs.base} ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>{contact.relation || 'No group'}</p>
+                      <p className={`${fs.base} ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>{contact.relation || '未分组'}</p>
                     </div>
                   </div>
                   <button
@@ -827,8 +827,8 @@ function ContactsPanel({ user, darkMode, fontSize }: { user: User; darkMode: boo
                   </button>
                 </div>
                 <div className={`${fs.base} space-y-1 ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
-                  {contact.last_contact && <p>Last: {contact.last_contact}</p>}
-                  {contact.next_contact && <p>Next: {contact.next_contact}</p>}
+                  {contact.last_contact && <p>上次联系: {contact.last_contact}</p>}
+                  {contact.next_contact && <p>下次联系: {contact.next_contact}</p>}
                 </div>
               </div>
             ))}
@@ -865,13 +865,13 @@ function ContactModal({ contact, darkMode, fontSize, onSave, onClose }: { contac
           {/* Name */}
           <div>
             <label className={`block ${fs.base} font-medium mb-1 ${darkMode ? 'text-gray-400' : 'text-gray-600'}`}>
-              Name *
+              姓名 *
             </label>
             <input
               type="text"
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
-              placeholder="Enter name"
+              placeholder="输入姓名"
               className={`w-full px-3 py-2 sm:px-4 sm:py-3 rounded-xl border ${fs.sm} ${darkMode ? 'bg-gray-800 border-gray-700 text-white' : 'bg-gray-50 border-gray-200'}`}
               required
             />
@@ -880,13 +880,13 @@ function ContactModal({ contact, darkMode, fontSize, onSave, onClose }: { contac
           {/* Group/Relation */}
           <div>
             <label className={`block ${fs.base} font-medium mb-1 ${darkMode ? 'text-gray-400' : 'text-gray-600'}`}>
-              Group / Relation
+              分组 / 关系
             </label>
             <input
               type="text"
               value={form.relation}
               onChange={(e) => setForm({ ...form, relation: e.target.value })}
-              placeholder="e.g., Family, Work, Friend, Investor"
+              placeholder="例如：家人、同事、朋友、投资人"
               className={`w-full px-3 py-2 sm:px-4 sm:py-3 rounded-xl border ${fs.sm} ${darkMode ? 'bg-gray-800 border-gray-700 text-white' : 'bg-gray-50 border-gray-200'}`}
             />
           </div>
@@ -895,7 +895,7 @@ function ContactModal({ contact, darkMode, fontSize, onSave, onClose }: { contac
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className={`block ${fs.base} font-medium mb-1 ${darkMode ? 'text-gray-400' : 'text-gray-600'}`}>
-                Last Contact
+                上次联系
               </label>
               <input
                 type="date"
@@ -906,7 +906,7 @@ function ContactModal({ contact, darkMode, fontSize, onSave, onClose }: { contac
             </div>
             <div>
               <label className={`block ${fs.base} font-medium mb-1 ${darkMode ? 'text-gray-400' : 'text-gray-600'}`}>
-                Next Contact
+                下次联系
               </label>
               <input
                 type="date"
@@ -920,12 +920,12 @@ function ContactModal({ contact, darkMode, fontSize, onSave, onClose }: { contac
           {/* Chat History */}
           <div>
             <label className={`block ${fs.base} font-medium mb-1 ${darkMode ? 'text-gray-400' : 'text-gray-600'}`}>
-              Chat History / Interaction Log
+              聊天记录 / 互动日志
             </label>
             <textarea
               value={form.chat_history}
               onChange={(e) => setForm({ ...form, chat_history: e.target.value })}
-              placeholder="Record your interactions, conversations, meeting notes..."
+              placeholder="记录您的互动、对话、会议笔记..."
               rows={3}
               className={`w-full px-3 py-2 sm:px-4 sm:py-3 rounded-xl border ${fs.sm} ${darkMode ? 'bg-gray-800 border-gray-700 text-white' : 'bg-gray-50 border-gray-200'}`}
             />
@@ -934,12 +934,12 @@ function ContactModal({ contact, darkMode, fontSize, onSave, onClose }: { contac
           {/* Notes */}
           <div>
             <label className={`block ${fs.base} font-medium mb-1 ${darkMode ? 'text-gray-400' : 'text-gray-600'}`}>
-              Notes / Action Plan
+              备注 / 行动计划
             </label>
             <textarea
               value={form.notes}
               onChange={(e) => setForm({ ...form, notes: e.target.value })}
-              placeholder="Additional notes, next action plan, reminders..."
+              placeholder="附加备注、下一步行动计划、提醒..."
               rows={2}
               className={`w-full px-3 py-2 sm:px-4 sm:py-3 rounded-xl border ${fs.sm} ${darkMode ? 'bg-gray-800 border-gray-700 text-white' : 'bg-gray-50 border-gray-200'}`}
             />
@@ -949,14 +949,14 @@ function ContactModal({ contact, darkMode, fontSize, onSave, onClose }: { contac
         {/* Buttons */}
         <div className="flex gap-3 mt-4 sm:mt-6">
           <button onClick={onClose} className={`flex-1 py-2.5 sm:py-3 rounded-xl font-semibold ${fs.sm} ${darkMode ? 'bg-gray-800 hover:bg-gray-700' : 'bg-gray-100 hover:bg-gray-200'}`}>
-            Cancel
+            取消
           </button>
           <button
             onClick={() => onSave(form)}
             disabled={!form.name}
             className={`flex-1 py-2.5 sm:py-3 rounded-xl font-semibold ${fs.sm} bg-gradient-to-r from-indigo-500 to-purple-500 text-white disabled:opacity-50`}
           >
-            Save
+            保存
           </button>
         </div>
       </div>
@@ -1217,17 +1217,17 @@ function SchedulePanel({ user, darkMode, fontSize }: { user: User; darkMode: boo
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
-          <h1 className={`${fs.xl} font-bold mb-1`}>Schedule</h1>
+          <h1 className={`${fs.xl} font-bold mb-1`}>日程</h1>
           <p className={`${fs.sm} ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
-            {schedules.filter(s => s.status === 'Pending').length} pending tasks
-            {overdueCount > 0 && <span className="text-red-400 ml-2">({overdueCount} overdue)</span>}
+            {schedules.filter(s => s.status === 'Pending').length} 个待办任务
+            {overdueCount > 0 && <span className="text-red-400 ml-2">({overdueCount} 个已逾期)</span>}
           </p>
         </div>
         <button
           onClick={() => { setEditingSchedule(null); setShowModal(true); }}
           className={`px-4 py-2 rounded-xl font-semibold bg-gradient-to-r from-indigo-500 to-purple-500 text-white shadow-lg hover:shadow-indigo-500/25 transition-all hover:scale-105 ${fs.sm}`}
         >
-          + Add Task
+          + 添加任务
         </button>
       </div>
 
@@ -1239,7 +1239,7 @@ function SchedulePanel({ user, darkMode, fontSize }: { user: User; darkMode: boo
             onClick={() => setFilter(f)}
             className={`flex-1 py-2 rounded-lg font-medium transition-all ${fs.base} ${filter === f ? 'bg-gradient-to-r from-indigo-500 to-purple-500 text-white' : ''} ${f === 'overdue' && overdueCount > 0 ? 'text-red-400' : ''}`}
           >
-            {f === 'today' ? 'Today' : f === '3days' ? '1-3D' : f === '7days' ? '4-7D' : f === 'overdue' ? `Overdue${overdueCount > 0 ? ` (${overdueCount})` : ''}` : 'All'}
+            {f === 'today' ? '今天' : f === '3days' ? '1-3天' : f === '7days' ? '4-7天' : f === 'overdue' ? `逾期${overdueCount > 0 ? ` (${overdueCount})` : ''}` : '全部'}
           </button>
         ))}
       </div>
@@ -1253,7 +1253,7 @@ function SchedulePanel({ user, darkMode, fontSize }: { user: User; darkMode: boo
         ) : filteredSchedules.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-64 text-center">
             <span className="text-5xl mb-4">📅</span>
-            <p className={`${fs.sm} ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>No tasks found</p>
+            <p className={`${fs.sm} ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>未找到任务</p>
           </div>
         ) : (
           <div className="space-y-3">
@@ -1284,7 +1284,7 @@ function SchedulePanel({ user, darkMode, fontSize }: { user: User; darkMode: boo
                         {schedule.repeat_type !== 'none' && (
                           <span className={`${fs.base} ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>🔄 {schedule.repeat_type}</span>
                         )}
-                        {isOverdue && <span className={`${fs.base} text-red-400`}>⚠️ Overdue</span>}
+                        {isOverdue && <span className={`${fs.base} text-red-400`}>⚠️ 逾期</span>}
                       </div>
                     </div>
                     <div className="flex gap-2">
@@ -1324,9 +1324,9 @@ function SchedulePanel({ user, darkMode, fontSize }: { user: User; darkMode: boo
       {interactionModal.show && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <div className={`w-full max-w-lg rounded-2xl p-6 ${darkMode ? 'bg-gray-900' : 'bg-white'} max-h-[90vh] overflow-y-auto`}>
-            <h2 className={`${fs.lg} font-bold mb-4`}>Complete Task with {interactionModal.contactName}</h2>
+            <h2 className={`${fs.lg} font-bold mb-4`}>完成任务：与 {interactionModal.contactName} 的互动</h2>
             <p className={`${fs.sm} mb-6 ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
-              Task: {interactionModal.taskContent}
+              任务: {interactionModal.taskContent}
             </p>
             
             <div className="space-y-4">
@@ -1338,7 +1338,7 @@ function SchedulePanel({ user, darkMode, fontSize }: { user: User; darkMode: boo
                 <textarea
                   value={interactionData.chatSummary}
                   onChange={(e) => setInteractionData(prev => ({ ...prev, chatSummary: e.target.value }))}
-                  placeholder="Enter conversation summary..."
+                  placeholder="输入对话摘要..."
                   rows={3}
                   className={`w-full px-4 py-3 rounded-xl border ${fs.sm} ${darkMode ? 'bg-gray-800 border-gray-700 text-white' : 'bg-gray-50 border-gray-200'}`}
                 />
@@ -1352,7 +1352,7 @@ function SchedulePanel({ user, darkMode, fontSize }: { user: User; darkMode: boo
                 <textarea
                   value={interactionData.nextActionPlan}
                   onChange={(e) => setInteractionData(prev => ({ ...prev, nextActionPlan: e.target.value }))}
-                  placeholder="Enter next action plan..."
+                  placeholder="输入下一步行动计划..."
                   rows={2}
                   className={`w-full px-4 py-3 rounded-xl border ${fs.sm} ${darkMode ? 'bg-gray-800 border-gray-700 text-white' : 'bg-gray-50 border-gray-200'}`}
                 />
@@ -1396,19 +1396,19 @@ function SchedulePanel({ user, darkMode, fontSize }: { user: User; darkMode: boo
                 onClick={() => setInteractionModal({ show: false, scheduleId: null, contactName: '', taskContent: '' })}
                 className={`flex-1 py-3 rounded-xl font-semibold ${fs.sm} ${darkMode ? 'bg-gray-800 hover:bg-gray-700' : 'bg-gray-100 hover:bg-gray-200'}`}
               >
-                关闭 (Close)
+                关闭
               </button>
               <button
                 onClick={handleCompleteWithoutFollowUp}
                 className={`flex-1 py-3 rounded-xl font-semibold ${fs.sm} ${darkMode ? 'bg-gray-800 hover:bg-gray-700' : 'bg-gray-100 hover:bg-gray-200'}`}
               >
-                标注完成不设置待办 (Complete without follow-up)
+                标注完成不设置待办
               </button>
               <button
                 onClick={handleInteractionConfirm}
                 className={`flex-1 py-3 rounded-xl font-semibold ${fs.sm} bg-gradient-to-r from-indigo-500 to-purple-500 text-white`}
               >
-                确定 (Confirm)
+                确定
               </button>
             </div>
           </div>
@@ -1432,13 +1432,13 @@ function ScheduleModal({ schedule, darkMode, fontSize, onSave, onClose }: { sche
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <div className={`w-full max-w-lg rounded-2xl p-6 ${darkMode ? 'bg-gray-900' : 'bg-white'}`}>
-        <h2 className={`${fs.lg} font-bold mb-4`}>{schedule ? 'Edit Task' : 'Add Task'}</h2>
+        <h2 className={`${fs.lg} font-bold mb-4`}>{schedule ? '编辑任务' : '添加任务'}</h2>
         <div className="space-y-4">
           <input
             type="text"
             value={form.content}
             onChange={(e) => setForm({ ...form, content: e.target.value })}
-            placeholder="Task description *"
+            placeholder="任务描述 *"
             className={`w-full px-4 py-3 rounded-xl border ${fs.sm} ${darkMode ? 'bg-gray-800 border-gray-700 text-white' : 'bg-gray-50 border-gray-200'}`}
             required
           />
@@ -1454,33 +1454,33 @@ function ScheduleModal({ schedule, darkMode, fontSize, onSave, onClose }: { sche
               onChange={(e) => setForm({ ...form, priority: e.target.value })}
               className={`px-4 py-3 rounded-xl border ${fs.sm} ${darkMode ? 'bg-gray-800 border-gray-700 text-white' : 'bg-gray-50 border-gray-200'}`}
             >
-              <option value="High">High Priority</option>
-              <option value="Medium">Medium Priority</option>
-              <option value="Low">Low Priority</option>
+              <option value="High">高优先级</option>
+              <option value="Medium">中优先级</option>
+              <option value="Low">低优先级</option>
             </select>
             <select
               value={form.repeat_type}
               onChange={(e) => setForm({ ...form, repeat_type: e.target.value })}
               className={`px-4 py-3 rounded-xl border ${fs.sm} ${darkMode ? 'bg-gray-800 border-gray-700 text-white' : 'bg-gray-50 border-gray-200'}`}
             >
-              <option value="none">No Repeat</option>
-              <option value="daily">Daily</option>
-              <option value="weekly">Weekly</option>
-              <option value="monthly">Monthly</option>
-              <option value="yearly">Yearly</option>
+              <option value="none">不重复</option>
+              <option value="daily">每天</option>
+              <option value="weekly">每周</option>
+              <option value="monthly">每月</option>
+              <option value="yearly">每年</option>
             </select>
           </div>
         </div>
         <div className="flex gap-3 mt-6">
           <button onClick={onClose} className={`flex-1 py-3 rounded-xl font-semibold ${fs.sm} ${darkMode ? 'bg-gray-800 hover:bg-gray-700' : 'bg-gray-100 hover:bg-gray-200'}`}>
-            Cancel
+            取消
           </button>
           <button
             onClick={() => onSave(form)}
             disabled={!form.content}
             className={`flex-1 py-3 rounded-xl font-semibold ${fs.sm} bg-gradient-to-r from-indigo-500 to-purple-500 text-white disabled:opacity-50`}
           >
-            Save
+            保存
           </button>
         </div>
       </div>
@@ -1523,14 +1523,14 @@ function AdminPanel({ user, darkMode, fontSize }: { user: User; darkMode: boolea
 
   return (
     <div>
-      <h1 className={`${fs.xl} font-bold mb-6`}>Admin Dashboard</h1>
+      <h1 className={`${fs.xl} font-bold mb-6`}>管理面板</h1>
 
       {/* Stats Cards */}
       <div className="grid gap-4 sm:grid-cols-3 mb-8">
         {[
-          { label: 'Total Users', value: stats?.total_users || 0, icon: '👥' },
-          { label: 'DAU', value: stats?.dau || 0, icon: '📊' },
-          { label: 'MAU', value: stats?.mau || 0, icon: '📈' },
+          { label: '总用户数', value: stats?.total_users || 0, icon: '👥' },
+          { label: '日活跃用户', value: stats?.dau || 0, icon: '📊' },
+          { label: '月活跃用户', value: stats?.mau || 0, icon: '📈' },
         ].map((stat, i) => (
           <div key={i} className={`p-6 rounded-2xl border ${darkMode ? 'bg-gray-900/50 border-gray-800' : 'bg-white border-gray-200'}`}>
             <div className="flex items-center gap-4">
@@ -1549,16 +1549,16 @@ function AdminPanel({ user, darkMode, fontSize }: { user: User; darkMode: boolea
       {/* Users Table */}
       <div className={`rounded-2xl border overflow-hidden ${darkMode ? 'bg-gray-900/50 border-gray-800' : 'bg-white border-gray-200'}`}>
         <div className="p-4 border-b border-gray-800">
-          <h2 className={`font-semibold ${fs.sm}`}>All Users</h2>
+          <h2 className={`font-semibold ${fs.sm}`}>所有用户</h2>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead className={darkMode ? 'bg-gray-800' : 'bg-gray-50'}>
               <tr>
-                <th className={`px-4 py-3 text-left ${fs.sm} font-medium`}>Username</th>
-                <th className={`px-4 py-3 text-left ${fs.sm} font-medium`}>Role</th>
-                <th className={`px-4 py-3 text-left ${fs.sm} font-medium`}>Created</th>
-                <th className={`px-4 py-3 text-left ${fs.sm} font-medium`}>Last Login</th>
+                <th className={`px-4 py-3 text-left ${fs.sm} font-medium`}>用户名</th>
+                <th className={`px-4 py-3 text-left ${fs.sm} font-medium`}>角色</th>
+                <th className={`px-4 py-3 text-left ${fs.sm} font-medium`}>创建时间</th>
+                <th className={`px-4 py-3 text-left ${fs.sm} font-medium`}>最后登录</th>
               </tr>
             </thead>
             <tbody>
@@ -1567,7 +1567,7 @@ function AdminPanel({ user, darkMode, fontSize }: { user: User; darkMode: boolea
                   <td className={`px-4 py-3 ${fs.sm}`}>{u.username}</td>
                   <td className={`px-4 py-3 ${fs.sm}`}>
                     <span className={`px-2 py-1 rounded-full ${fs.base} ${u.is_admin ? 'bg-purple-500/20 text-purple-400' : 'bg-gray-500/20 text-gray-400'}`}>
-                      {u.is_admin ? 'Admin' : 'User'}
+                      {u.is_admin ? '管理员' : '用户'}
                     </span>
                   </td>
                   <td className={`px-4 py-3 ${fs.sm}`}>{u.created_at?.split('T')[0]}</td>
