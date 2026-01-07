@@ -111,11 +111,30 @@ export default function App() {
   return (
     <div className={`min-h-screen transition-colors duration-300 ${darkMode ? "bg-gray-950 text-white" : "bg-gray-50 text-gray-900"}`}>
       {showLanding ? (
-        <LandingPage onGetStarted={handleGetStarted} darkMode={darkMode} setDarkMode={setDarkMode} />
+        <LandingPage 
+          onGetStarted={handleGetStarted} 
+          darkMode={darkMode} 
+          setDarkMode={setDarkMode} 
+        />
       ) : user ? (
-        <Dashboard user={user} onLogout={handleLogout} onHome={handleHome} darkMode={darkMode} setDarkMode={setDarkMode} fontSize={fontSize} setFontSize={setFontSize} />
+        <Dashboard 
+          user={user} 
+          onLogout={handleLogout} 
+          onHome={handleHome} 
+          darkMode={darkMode} 
+          setDarkMode={setDarkMode} 
+          fontSize={fontSize} 
+          setFontSize={setFontSize} 
+        />
       ) : (
-        <AuthPage onLogin={handleLogin} darkMode={darkMode} setDarkMode={setDarkMode} fontSize={fontSize} onBack={() => setShowLanding(true)} onHome={handleHome} />
+        <AuthPage 
+          onLogin={handleLogin} 
+          darkMode={darkMode} 
+          setDarkMode={setDarkMode} 
+          fontSize={fontSize} 
+          onBack={() => setShowLanding(true)} 
+          onHome={handleHome} 
+        />
       )}
     </div>
   );
