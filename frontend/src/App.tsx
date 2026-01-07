@@ -121,6 +121,7 @@ export default function App() {
 // ==================== Landing Page ====================
 function LandingPage({ onGetStarted, darkMode, setDarkMode }: { onGetStarted: () => void; darkMode: boolean; setDarkMode: (v: boolean) => void }) {
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
+  const [showManual, setShowManual] = useState(false);
 
   useEffect(() => {
     const handleMouseMove = (e: MouseEvent) => {
@@ -205,6 +206,12 @@ function LandingPage({ onGetStarted, darkMode, setDarkMode }: { onGetStarted: ()
             className={`p-3 rounded-xl transition-all duration-300 ${darkMode ? 'bg-gray-800/50 hover:bg-gray-700/50' : 'bg-white/50 hover:bg-white/80'} backdrop-blur-sm`}
           >
             {darkMode ? '☀️' : '🌙'}
+          </button>
+          <button
+            onClick={() => setShowManual(true)}
+            className="px-6 py-3 rounded-xl font-semibold bg-gradient-to-r from-blue-500 via-cyan-500 to-teal-500 text-white shadow-lg shadow-blue-500/30 hover:shadow-blue-500/50 transition-all duration-300 hover:scale-105"
+          >
+            用户手册
           </button>
           <button
             onClick={onGetStarted}
