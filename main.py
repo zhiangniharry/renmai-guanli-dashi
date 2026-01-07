@@ -4,6 +4,7 @@ All APIs in one file for easy maintenance
 Port: 8511
 """
 
+import os
 from fastapi import FastAPI, HTTPException, Depends, status, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
@@ -14,7 +15,6 @@ from datetime import datetime, timedelta
 import sqlite3
 import hashlib
 import json
-import os
 import secrets
 import csv
 import io
@@ -34,8 +34,10 @@ app.add_middleware(
 )
 
 # ==================== Database ====================
-DB_PATH = "/root/relationship_master_react_version/users.db"
-USER_DATA_PATH = "/root/relationship_master_react_version/user_data"
+import os
+CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
+DB_PATH = os.path.join(CURRENT_DIR, "users.db")
+USER_DATA_PATH = os.path.join(CURRENT_DIR, "user_data")
 
 def get_db():
     conn = sqlite3.connect(DB_PATH)
@@ -546,7 +548,7 @@ async def health_check():
     return {"status": "healthy", "version": "2.0-react"}
 
 # ==================== Serve React Frontend ====================
-FRONTEND_DIR = "/root/relationship_master_react_version/frontend/dist"
+FRONTEND_DIR = os.path.join(CURRENT_DIR, "frontend/dist")
 
 @app.get("/")
 async def serve_root():
