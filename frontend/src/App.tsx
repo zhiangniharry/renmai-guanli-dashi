@@ -323,182 +323,6 @@ function LandingPage({ onGetStarted, darkMode, setDarkMode }: { onGetStarted: ()
         </div>
       </main>
 
-      {/* User Manual Modal */}
-      {showManual && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
-          <div className={`relative w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-3xl shadow-2xl ${darkMode ? 'bg-gray-900 text-white' : 'bg-white text-gray-900'}`}>
-            {/* Close button */}
-            <button
-              onClick={() => setShowManual(false)}
-              className="absolute top-4 right-4 z-10 p-2 rounded-full bg-gray-800/50 hover:bg-gray-700/50 transition-colors"
-            >
-              ✕
-            </button>
-            
-            {/* Header */}
-            <div className="sticky top-0 p-6 border-b bg-gradient-to-r from-indigo-500/10 to-purple-500/10 backdrop-blur-sm rounded-t-3xl">
-              <h2 className="text-3xl font-bold mb-2">📖 Relationship Master User Manual</h2>
-              <p className="text-lg opacity-80">Your complete guide to managing relationships with AI</p>
-            </div>
-            
-            {/* Content */}
-            <div className="p-6 space-y-6">
-              <section>
-                <h3 className="text-2xl font-bold mb-3 text-indigo-400">🌟 Getting Started</h3>
-                <ul className="space-y-2 ml-4">
-                  <li className="flex items-start">
-                    <span className="mr-2">1.</span>
-                    <span><strong>Register/Login:</strong> Create your account or log in to access your personalized dashboard.</span>
-                  </li>
-                  <li className="flex items-start">
-                    <span className="mr-2">2.</span>
-                    <span><strong>Dashboard Overview:</strong> After logging in, you'll see four main sections: AI Chat, Contacts, Schedule, and Admin (if you're an administrator).</span>
-                  </li>
-                  <li className="flex items-start">
-                    <span className="mr-2">3.</span>
-                    <span><strong>Navigation:</strong> Use the sidebar to switch between different features of the application.</span>
-                  </li>
-                </ul>
-              </section>
-
-              <section>
-                <h3 className="text-2xl font-bold mb-3 text-purple-400">🤖 AI Chat Assistant</h3>
-                <p className="mb-2">The AI Chat is your intelligent assistant that helps you manage relationships using natural language.</p>
-                <ul className="space-y-2 ml-4">
-                  <li className="flex items-start">
-                    <span className="mr-2">•</span>
-                    <span><strong>Ask questions:</strong> "Who should I contact this week?" or "Show me today's tasks"</span>
-                  </li>
-                  <li className="flex items-start">
-                    <span className="mr-2">•</span>
-                    <span><strong>Give commands:</strong> "Add a meeting with John tomorrow at 3pm" or "Update contact status for Sarah"</span>
-                  </li>
-                  <li className="flex items-start">
-                    <span className="mr-2">•</span>
-                    <span>The AI understands context and can help with scheduling, contact management, and reminders.</span>
-                  </li>
-                </ul>
-              </section>
-
-              <section>
-                <h3 className="text-2xl font-bold mb-3 text-pink-400">👥 Contacts Management</h3>
-                <p className="mb-2">Keep track of all your important relationships in one place.</p>
-                <ul className="space-y-2 ml-4">
-                  <li className="flex items-start">
-                    <span className="mr-2">•</span>
-                    <span><strong>Add Contacts:</strong> Click "+ Add Contact" to create new contact entries with name, relation, last/next contact dates, and notes.</span>
-                  </li>
-                  <li className="flex items-start">
-                    <span className="mr-2">•</span>
-                    <span><strong>Edit/Delete:</strong> Click on any contact to edit details or delete it.</span>
-                  </li>
-                  <li className="flex items-start">
-                    <span className="mr-2">•</span>
-                    <span><strong>Filter & Search:</strong> Use the search bar and group filter to quickly find specific contacts.</span>
-                  </li>
-                  <li className="flex items-start">
-                    <span className="mr-2">•</span>
-                    <span><strong>Track Interactions:</strong> Record chat history and notes for each contact to remember important details.</span>
-                  </li>
-                </ul>
-              </section>
-
-              <section>
-                <h3 className="text-2xl font-bold mb-3 text-green-400">📅 Schedule & Reminders</h3>
-                <p className="mb-2">Never miss important follow-ups with the smart scheduling system.</p>
-                <ul className="space-y-2 ml-4">
-                  <li className="flex items-start">
-                    <span className="mr-2">•</span>
-                    <span><strong>Add Tasks:</strong> Create scheduled tasks with dates, priorities, and repeat options.</span>
-                  </li>
-                  <li className="flex items-start">
-                    <span className="mr-2">•</span>
-                    <span><strong>Filter Views:</strong> Switch between Today, 1-3 Days, 4-7 Days, Overdue, or All tasks.</span>
-                  </li>
-                  <li className="flex items-start">
-                    <span className="mr-2">•</span>
-                    <span><strong>Mark Complete:</strong> Click the circle next to a task to mark it as done.</span>
-                  </li>
-                  <li className="flex items-start">
-                    <span className="mr-2">•</span>
-                    <span><strong>Priority Levels:</strong> High (red), Medium (yellow), and Low (green) help you focus on what's important.</span>
-                  </li>
-                </ul>
-              </section>
-
-              <section>
-                <h3 className="text-2xl font-bold mb-3 text-yellow-400">⚙️ Admin Features (Administrators Only)</h3>
-                <p className="mb-2">If you have administrator privileges, you can access system-wide statistics and user management.</p>
-                <ul className="space-y-2 ml-4">
-                  <li className="flex items-start">
-                    <span className="mr-2">•</span>
-                    <span><strong>View Statistics:</strong> See total users, daily active users (DAU), and monthly active users (MAU).</span>
-                  </li>
-                  <li className="flex items-start">
-                    <span className="mr-2">•</span>
-                    <span><strong>User Management:</strong> View all registered users and their roles.</span>
-                  </li>
-                </ul>
-              </section>
-
-              <section>
-                <h3 className="text-2xl font-bold mb-3 text-blue-400">🎨 Customization</h3>
-                <ul className="space-y-2 ml-4">
-                  <li className="flex items-start">
-                    <span className="mr-2">•</span>
-                    <span><strong>Dark/Light Mode:</strong> Toggle between themes using the sun/moon icon.</span>
-                  </li>
-                  <li className="flex items-start">
-                    <span className="mr-2">•</span>
-                    <span><strong>Font Size:</strong> Adjust text size (Small, Medium, Large) in the sidebar when logged in.</span>
-                  </li>
-                  <li className="flex items-start">
-                    <span className="mr-2">•</span>
-                    <span><strong>Responsive Design:</strong> The app works perfectly on desktop, tablet, and mobile devices.</span>
-                  </li>
-                </ul>
-              </section>
-
-              <section className={`p-4 rounded-2xl ${darkMode ? 'bg-gray-800/50' : 'bg-gray-100'}`}>
-                <h3 className="text-2xl font-bold mb-3 text-red-400">💡 Tips for Success</h3>
-                <ul className="space-y-2 ml-4">
-                  <li className="flex items-start">
-                    <span className="mr-2">•</span>
-                    <span><strong>Regular Updates:</strong> Update contact information after each interaction.</span>
-                  </li>
-                  <li className="flex items-start">
-                    <span className="mr-2">•</span>
-                    <span><strong>Use AI:</strong> Let the AI assistant help you identify who to contact and when.</span>
-                  </li>
-                  <li className="flex items-start">
-                    <span className="mr-2">•</span>
-                    <span><strong>Set Realistic Reminders:</strong> Schedule follow-ups at appropriate intervals to maintain relationships.</span>
-                  </li>
-                  <li className="flex items-start">
-                    <span className="mr-2">•</span>
-                    <span><strong>Export Data:</strong> Use the export features to backup your contacts and schedule.</span>
-                  </li>
-                </ul>
-              </section>
-
-              <div className="text-center pt-4 border-t">
-                <p className="text-lg font-semibold mb-2">Need more help?</p>
-                <p className="opacity-80">Contact support at: support@relationshipmaster.ai</p>
-              </div>
-            </div>
-            
-            {/* Footer */}
-            <div className="p-4 border-t text-center">
-              <button
-                onClick={() => setShowManual(false)}
-                className="px-6 py-3 rounded-xl font-semibold bg-gradient-to-r from-indigo-500 to-purple-500 text-white hover:shadow-lg transition-all"
-              >
-                Got it! Let's get started
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Chinese User Manual Modal */}
       {showChineseManual && (
@@ -623,133 +447,6 @@ function LandingPage({ onGetStarted, darkMode, setDarkMode }: { onGetStarted: ()
         </div>
       )}
 
-      {/* User Manual Modal */}
-      {showManual && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
-          <div className={`relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl shadow-2xl ${darkMode ? 'bg-gray-900 text-white' : 'bg-white text-gray-900'}`}>
-            {/* Header */}
-            <div className="sticky top-0 z-10 flex items-center justify-between p-6 border-b border-gray-800 bg-gradient-to-r from-indigo-500/10 to-purple-500/10 rounded-t-3xl">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center">
-                  <span className="text-xl">📖</span>
-                </div>
-                <h2 className="text-2xl font-bold">Relationship Master 用户手册</h2>
-              </div>
-              <button
-                onClick={() => setShowManual(false)}
-                className={`p-2 rounded-xl ${darkMode ? 'hover:bg-gray-800' : 'hover:bg-gray-100'} transition-colors`}
-              >
-                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
-            </div>
-
-            {/* Content */}
-            <div className="p-6 space-y-6">
-              <section>
-                <h3 className="text-xl font-bold mb-3 text-indigo-400">1. 快速开始</h3>
-                <ul className="space-y-2 pl-5 list-disc">
-                  <li>点击右上角 <span className="font-semibold text-indigo-300">"登录"</span> 按钮进入注册/登录页面</li>
-                  <li>新用户请先注册账号，已有账号直接登录</li>
-                  <li>登录后进入主仪表板，左侧为导航菜单</li>
-                </ul>
-              </section>
-
-              <section>
-                <h3 className="text-xl font-bold mb-3 text-purple-400">2. 主要功能</h3>
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div className={`p-4 rounded-xl ${darkMode ? 'bg-gray-800/50' : 'bg-gray-100'}`}>
-                    <h4 className="font-bold mb-2 flex items-center gap-2">
-                      <span>💬</span> AI 聊天助手
-                    </h4>
-                    <p className="text-sm">使用自然语言管理联系人、查询日程、获取建议</p>
-                  </div>
-                  <div className={`p-4 rounded-xl ${darkMode ? 'bg-gray-800/50' : 'bg-gray-100'}`}>
-                    <h4 className="font-bold mb-2 flex items-center gap-2">
-                      <span>👥</span> 联系人管理
-                    </h4>
-                    <p className="text-sm">添加、编辑、分组联系人，记录互动历史</p>
-                  </div>
-                  <div className={`p-4 rounded-xl ${darkMode ? 'bg-gray-800/50' : 'bg-gray-100'}`}>
-                    <h4 className="font-bold mb-2 flex items-center gap-2">
-                      <span>📅</span> 智能日程
-                    </h4>
-                    <p className="text-sm">创建任务，设置优先级，自动提醒联系时间</p>
-                  </div>
-                  <div className={`p-4 rounded-xl ${darkMode ? 'bg-gray-800/50' : 'bg-gray-100'}`}>
-                    <h4 className="font-bold mb-2 flex items-center gap-2">
-                      <span>⚙️</span> 管理员面板
-                    </h4>
-                    <p className="text-sm">管理员可查看系统统计和用户数据</p>
-                  </div>
-                </div>
-              </section>
-
-              <section>
-                <h3 className="text-xl font-bold mb-3 text-pink-400">3. 使用技巧</h3>
-                <div className={`p-4 rounded-xl ${darkMode ? 'bg-gray-800/30 border border-gray-700' : 'bg-gray-50 border border-gray-200'}`}>
-                  <ul className="space-y-3">
-                    <li className="flex items-start gap-2">
-                      <span className="mt-1">✅</span>
-                      <span><strong>定期更新联系人</strong>：记录每次互动，AI会提醒你何时需要再次联系</span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <span className="mt-1">✅</span>
-                      <span><strong>利用AI助手</strong>：尝试询问"今天需要联系谁？"或"添加与张三的会议"</span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <span className="mt-1">✅</span>
-                      <span><strong>设置任务优先级</strong>：高优先级任务会突出显示，避免遗漏重要事项</span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <span className="mt-1">✅</span>
-                      <span><strong>使用分组功能</strong>：将联系人按关系分组（家人、同事、朋友等），方便管理</span>
-                    </li>
-                  </ul>
-                </div>
-              </section>
-
-              <section>
-                <h3 className="text-xl font-bold mb-3 text-green-400">4. 常见问题</h3>
-                <div className="space-y-4">
-                  <div>
-                    <h4 className="font-semibold mb-1">Q: 如何导出联系人数据？</h4>
-                    <p className="text-sm opacity-80">在联系人页面，未来版本将支持导出CSV功能。</p>
-                  </div>
-                  <div>
-                    <h4 className="font-semibold mb-1">Q: AI助手能做什么？</h4>
-                    <p className="text-sm opacity-80">可以回答关于联系人、日程的问题，提供关系维护建议，甚至帮你起草消息。</p>
-                  </div>
-                  <div>
-                    <h4 className="font-semibold mb-1">Q: 数据安全吗？</h4>
-                    <p className="text-sm opacity-80">所有数据本地加密存储，仅用户本人可访问。</p>
-                  </div>
-                </div>
-              </section>
-
-              <section className={`p-4 rounded-xl bg-gradient-to-r from-indigo-500/10 to-purple-500/10 border border-indigo-500/20`}>
-                <h3 className="text-xl font-bold mb-2 text-center">需要更多帮助？</h3>
-                <p className="text-center mb-4">访问我们的在线文档或联系客服 support@relationship-master.com</p>
-                <div className="flex justify-center gap-4">
-                  <button
-                    onClick={() => setShowManual(false)}
-                    className={`px-6 py-2 rounded-xl font-semibold ${darkMode ? 'bg-gray-800 hover:bg-gray-700' : 'bg-gray-200 hover:bg-gray-300'} transition-colors`}
-                  >
-                    关闭手册
-                  </button>
-                  <button
-                    onClick={onGetStarted}
-                    className="px-6 py-2 rounded-xl font-semibold bg-gradient-to-r from-indigo-500 to-purple-500 text-white hover:shadow-lg transition-all"
-                  >
-                    立即开始使用
-                  </button>
-                </div>
-              </section>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* CSS for gradient animation */}
       <style>{`
@@ -762,6 +459,23 @@ function LandingPage({ onGetStarted, darkMode, setDarkMode }: { onGetStarted: ()
           animation: gradient 3s ease infinite;
         }
       `}</style>
+
+      {/* User Manual Modal */}
+      {showManual && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-md">
+          <div className="bg-white dark:bg-gray-900 rounded-3xl p-8 max-w-lg w-full shadow-2xl relative">
+            <button onClick={() => setShowManual(false)} className="absolute top-4 right-4 text-gray-500 hover:text-gray-700">✕</button>
+            <h2 className="text-2xl font-bold mb-6 text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-purple-600">用户操作手册</h2>
+            <div className="space-y-4 text-gray-600 dark:text-gray-300">
+              <p>1. <b>登录</b>：使用您的账号登录系统。</p>
+              <p>2. <b>关系管理</b>：您可以添加、编辑和删除您的社交关系。</p>
+              <p>3. <b>智能分析</b>：系统会根据您的互动记录提供建议。</p>
+              <p>4. <b>提醒功能</b>：重要日子不再错过。</p>
+            </div>
+            <button onClick={() => setShowManual(false)} className="mt-8 w-full py-3 bg-gradient-to-r from-blue-500 to-purple-500 text-white rounded-xl font-semibold">我知道了</button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
