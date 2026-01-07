@@ -327,8 +327,9 @@ async def get_schedule(username: str, days: int = 0, status: str = ""):
     
     if days > 0:
         end_date = today + timedelta(days=days)
-        query += " AND date >= ? AND date <= ?"
-        params.extend([today.isoformat(), end_date.isoformat()])
+        # Include all tasks up to end_date, including past ones (overdue)
+        query += " AND date <= ?"
+        params.append(end_date.isoformat())
     
     if status:
         # Handle different status values
