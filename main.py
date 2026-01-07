@@ -1,7 +1,7 @@
 """
 Relationship Master - FastAPI Backend
 All APIs in one file for easy maintenance
-Port: 8510
+Port: 8511
 """
 
 from fastapi import FastAPI, HTTPException, Depends, status, Request
@@ -561,4 +561,4 @@ async def serve_static(path: str):
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=8510)
+    uvicorn.run(app, host="0.0.0.0", port=8511)
