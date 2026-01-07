@@ -1255,15 +1255,19 @@ function SchedulePanel({ user, darkMode, fontSize }: { user: User; darkMode: boo
     if (!interactionModal.scheduleId) return;
     
     try {
-      await api(`/api/schedule/${interactionModal.scheduleId}/complete_with_interaction?username=${user.username}`, {
+      // Build query parameters
+      const params = new URLSearchParams({
+        username: user.username,
+        chat_content: interactionData.chatSummary,
+        next_action_plan: interactionData.nextActionPlan,
+      });
+      // Add next_contact_date if provided
+      if (interactionData.nextContactDate) {
+        params.append('next_contact_date', interactionData.nextContactDate);
+      }
+      
+      await api(`/api/schedule/${interactionModal.scheduleId}/complete?${params.toString()}`, {
         method: 'POST',
-        body: JSON.stringify({
-          contact_name: interactionModal.contactName,
-          chat_summary: interactionData.chatSummary,
-          next_action_plan: interactionData.nextActionPlan,
-          next_contact_date: interactionData.nextContactDate || null,
-          create_follow_up: true,
-        }),
       });
       setInteractionModal({ show: false, scheduleId: null, contactName: '', taskContent: '' });
       fetchSchedules();
@@ -1278,7 +1282,15 @@ function SchedulePanel({ user, darkMode, fontSize }: { user: User; darkMode: boo
     if (!interactionModal.scheduleId) return;
     
     try {
-      await api(`/api/schedule/${interactionModal.scheduleId}/complete?username=${user.username}`, { method: 'POST' });
+      const params = new URLSearchParams({
+        username: user.username,
+        chat_content: '',
+        next_action_plan: '',
+      });
+      
+      await api(`/api/schedule/${interactionModal.scheduleId}/complete?${params.toString()}`, { 
+        method: 'POST',
+      });
       setInteractionModal({ show: false, scheduleId: null, contactName: '', taskContent: '' });
       fetchSchedules();
     } catch (err) {
