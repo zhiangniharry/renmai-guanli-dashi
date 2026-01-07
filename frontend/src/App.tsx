@@ -122,7 +122,7 @@ export default function App() {
 function LandingPage({ onGetStarted, darkMode, setDarkMode }: { onGetStarted: () => void; darkMode: boolean; setDarkMode: (v: boolean) => void }) {
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
   const [showManual, setShowManual] = useState(false);
-  const [showManual, setShowManual] = useState(false);
+  const [showChineseManual, setShowChineseManual] = useState(false);
   const [showManual, setShowManual] = useState(false);
 
   useEffect(() => {
@@ -494,6 +494,109 @@ function LandingPage({ onGetStarted, darkMode, setDarkMode }: { onGetStarted: ()
                 className="px-6 py-3 rounded-xl font-semibold bg-gradient-to-r from-indigo-500 to-purple-500 text-white hover:shadow-lg transition-all"
               >
                 Got it! Let's get started
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Chinese User Manual Modal */}
+      {showChineseManual && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+          <div className={`relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl shadow-2xl ${darkMode ? 'bg-gray-900 text-white' : 'bg-white text-gray-900'}`}>
+            {/* Close button */}
+            <button
+              onClick={() => setShowChineseManual(false)}
+              className="absolute top-4 right-4 z-10 p-2 rounded-full bg-gray-800/50 hover:bg-gray-700/50 transition-colors"
+            >
+              ✕
+            </button>
+            
+            {/* Header */}
+            <div className="sticky top-0 p-6 border-b bg-gradient-to-r from-blue-500/10 to-cyan-500/10 backdrop-blur-sm rounded-t-3xl">
+              <h2 className="text-3xl font-bold mb-2">📖 用户手册</h2>
+              <p className="text-lg opacity-80">Relationship Master 中文使用指南</p>
+            </div>
+            
+            {/* Content */}
+            <div className="p-6 space-y-6">
+              <section>
+                <h3 className="text-2xl font-bold mb-3 text-blue-400">🌟 快速开始</h3>
+                <ul className="space-y-4 ml-4">
+                  <li className="flex items-start">
+                    <div className="w-8 h-8 rounded-full bg-gradient-to-r from-blue-500 to-cyan-500 flex items-center justify-center mr-3 flex-shrink-0">
+                      <span className="font-bold">1</span>
+                    </div>
+                    <div>
+                      <h4 className="font-bold text-lg mb-1">登录</h4>
+                      <p className="text-gray-400">使用您的账号登录系统。</p>
+                    </div>
+                  </li>
+                  <li className="flex items-start">
+                    <div className="w-8 h-8 rounded-full bg-gradient-to-r from-blue-500 to-cyan-500 flex items-center justify-center mr-3 flex-shrink-0">
+                      <span className="font-bold">2</span>
+                    </div>
+                    <div>
+                      <h4 className="font-bold text-lg mb-1">关系管理</h4>
+                      <p className="text-gray-400">您可以添加、编辑和删除您的社交关系。</p>
+                    </div>
+                  </li>
+                  <li className="flex items-start">
+                    <div className="w-8 h-8 rounded-full bg-gradient-to-r from-blue-500 to-cyan-500 flex items-center justify-center mr-3 flex-shrink-0">
+                      <span className="font-bold">3</span>
+                    </div>
+                    <div>
+                      <h4 className="font-bold text-lg mb-1">智能分析</h4>
+                      <p className="text-gray-400">系统会根据您的互动记录提供建议。</p>
+                    </div>
+                  </li>
+                  <li className="flex items-start">
+                    <div className="w-8 h-8 rounded-full bg-gradient-to-r from-blue-500 to-cyan-500 flex items-center justify-center mr-3 flex-shrink-0">
+                      <span className="font-bold">4</span>
+                    </div>
+                    <div>
+                      <h4 className="font-bold text-lg mb-1">提醒功能</h4>
+                      <p className="text-gray-400">重要日子不再错过。</p>
+                    </div>
+                  </li>
+                </ul>
+              </section>
+
+              <section className={`p-4 rounded-2xl ${darkMode ? 'bg-gray-800/50' : 'bg-gray-100'}`}>
+                <h3 className="text-2xl font-bold mb-3 text-cyan-400">💡 使用提示</h3>
+                <ul className="space-y-2 ml-4">
+                  <li className="flex items-start">
+                    <span className="mr-2">•</span>
+                    <span>定期更新联系人信息，保持记录准确</span>
+                  </li>
+                  <li className="flex items-start">
+                    <span className="mr-2">•</span>
+                    <span>利用AI助手智能安排联系时间</span>
+                  </li>
+                  <li className="flex items-start">
+                    <span className="mr-2">•</span>
+                    <span>设置合理的提醒间隔，维护重要关系</span>
+                  </li>
+                  <li className="flex items-start">
+                    <span className="mr-2">•</span>
+                    <span>使用导出功能备份您的数据</span>
+                  </li>
+                </ul>
+              </section>
+
+              <div className="text-center pt-4 border-t">
+                <p className="text-lg font-semibold mb-2">需要更多帮助？</p>
+                <p className="opacity-80">联系支持：support@relationshipmaster.ai</p>
+              </div>
+            </div>
+            
+            {/* Footer */}
+            <div className="p-4 border-t text-center">
+              <button
+                onClick={() => setShowChineseManual(false)}
+                className="px-6 py-3 rounded-xl font-semibold bg-gradient-to-r from-blue-500 to-cyan-500 text-white hover:shadow-lg transition-all"
+              >
+                明白了，开始使用
               </button>
             </div>
           </div>
