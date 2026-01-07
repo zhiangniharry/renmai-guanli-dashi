@@ -263,7 +263,10 @@ function LandingPage({ onGetStarted, darkMode, setDarkMode }: { onGetStarted: ()
             </span>
             <div className="absolute inset-0 bg-gradient-to-r from-pink-500 via-purple-500 to-indigo-500 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
           </button>
-          <button className="px-8 py-4 rounded-2xl font-bold text-lg border-2 border-gray-700 hover:border-indigo-500 text-gray-300 hover:text-white transition-all duration-300 hover:scale-105 backdrop-blur-sm">
+          <button 
+            onClick={() => setShowChineseManual(true)}
+            className="px-8 py-4 rounded-2xl font-bold text-lg border-2 border-gray-700 hover:border-indigo-500 text-gray-300 hover:text-white transition-all duration-300 hover:scale-105 backdrop-blur-sm"
+          >
             了解更多 ↓
           </button>
         </div>
@@ -442,22 +445,6 @@ function LandingPage({ onGetStarted, darkMode, setDarkMode }: { onGetStarted: ()
         }
       `}</style>
 
-      {/* User Manual Modal */}
-      {showManual && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-md">
-          <div className="bg-white dark:bg-gray-900 rounded-3xl p-8 max-w-lg w-full shadow-2xl relative">
-            <button onClick={() => setShowManual(false)} className="absolute top-4 right-4 text-gray-500 hover:text-gray-700">✕</button>
-            <h2 className="text-2xl font-bold mb-6 text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-purple-600">用户操作手册</h2>
-            <div className="space-y-4 text-gray-600 dark:text-gray-300">
-              <p>1. <b>登录</b>：使用您的账号登录系统。</p>
-              <p>2. <b>关系管理</b>：您可以添加、编辑和删除您的社交关系。</p>
-              <p>3. <b>智能分析</b>：系统会根据您的互动记录提供建议。</p>
-              <p>4. <b>提醒功能</b>：重要日子不再错过。</p>
-            </div>
-            <button onClick={() => setShowManual(false)} className="mt-8 w-full py-3 bg-gradient-to-r from-blue-500 to-purple-500 text-white rounded-xl font-semibold">我知道了</button>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
