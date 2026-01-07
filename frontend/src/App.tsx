@@ -205,9 +205,9 @@ function LandingPage({ onGetStarted, darkMode, setDarkMode }: { onGetStarted: ()
         <div className="flex items-center gap-4">
           <button
             onClick={() => setShowManual(true)}
-            className={`p-3 rounded-xl transition-all duration-300 ${darkMode ? 'bg-gray-800/50 hover:bg-gray-700/50' : 'bg-white/50 hover:bg-white/80'} backdrop-blur-sm`}
+            className={`px-5 py-3 rounded-xl font-medium transition-all duration-300 ${darkMode ? 'bg-gray-800/50 hover:bg-gray-700/50 text-gray-200' : 'bg-white/50 hover:bg-white/80 text-gray-800'} backdrop-blur-sm`}
           >
-            📖 User Manual
+            用户手册
           </button>
           <button
             onClick={() => setDarkMode(!darkMode)}
