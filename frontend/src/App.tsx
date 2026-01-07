@@ -508,11 +508,11 @@ function AuthPage({ onLogin, darkMode, setDarkMode, fontSize, onBack }: { onLogi
         />
       </div>
 
-      {/* Back Button & Theme Toggle */}
-      <div className="absolute top-6 left-6 z-10">
+      {/* Back Button, Home Button & Theme Toggle */}
+      <div className="absolute top-6 left-6 z-10 flex gap-3">
         <button
           onClick={onBack}
-          className={`p-3 rounded-xl transition-all duration-300 flex items-center gap-2 ${darkMode ? 'bg-gray-800 hover:bg-gray-700' : 'bg-white hover:bg-gray-100 shadow-lg'}`}
+          className={`p-3 rounded-xl transition-all duration-300 flex items-center gap-2 ${darkMode ? 'bg-gray-800/50 hover:bg-gray-700/50' : 'bg-white/50 hover:bg-white/80 shadow-lg'} backdrop-blur-sm`}
         >
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
@@ -520,10 +520,16 @@ function AuthPage({ onLogin, darkMode, setDarkMode, fontSize, onBack }: { onLogi
           <span className="text-sm">返回</span>
         </button>
       </div>
-      <div className="absolute top-6 right-6 z-10">
+      <div className="absolute top-6 right-6 z-10 flex gap-3">
+        <button
+          onClick={onBack}
+          className={`px-5 py-3 rounded-xl font-medium transition-all duration-300 ${darkMode ? 'bg-gray-800/50 hover:bg-gray-700/50 text-gray-200' : 'bg-white/50 hover:bg-white/80 text-gray-800'} backdrop-blur-sm`}
+        >
+          首页
+        </button>
         <button
           onClick={() => setDarkMode(!darkMode)}
-          className={`p-3 rounded-xl transition-all duration-300 ${darkMode ? 'bg-gray-800 hover:bg-gray-700' : 'bg-white hover:bg-gray-100 shadow-lg'}`}
+          className={`p-3 rounded-xl transition-all duration-300 ${darkMode ? 'bg-gray-800/50 hover:bg-gray-700/50' : 'bg-white/50 hover:bg-white/80 shadow-lg'} backdrop-blur-sm`}
         >
           {darkMode ? '☀️' : '🌙'}
         </button>
@@ -610,7 +616,7 @@ function AuthPage({ onLogin, darkMode, setDarkMode, fontSize, onBack }: { onLogi
 }
 
 // ==================== Dashboard ====================
-function Dashboard({ user, onLogout, darkMode, setDarkMode, fontSize, setFontSize }: { user: User; onLogout: () => void; darkMode: boolean; setDarkMode: (v: boolean) => void; fontSize: FontSize; setFontSize: (v: FontSize) => void }) {
+function Dashboard({ user, onLogout, onHome, darkMode, setDarkMode, fontSize, setFontSize }: { user: User; onLogout: () => void; onHome: () => void; darkMode: boolean; setDarkMode: (v: boolean) => void; fontSize: FontSize; setFontSize: (v: FontSize) => void }) {
   const [activeTab, setActiveTab] = useState<'chat' | 'contacts' | 'schedule' | 'admin'>('chat');
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const fs = fontSizeClasses[fontSize];
@@ -679,6 +685,14 @@ function Dashboard({ user, onLogout, darkMode, setDarkMode, fontSize, setFontSiz
                 </button>
               ))}
             </div>
+            <div className="flex gap-2 mb-2">
+              <button
+                onClick={onHome}
+                className={`flex-1 py-2 rounded-lg ${fs.base} transition-all ${darkMode ? 'bg-gray-700 hover:bg-gray-600' : 'bg-white hover:bg-gray-50'}`}
+              >
+                🏠 Home
+              </button>
+            </div>
             <div className="flex gap-2">
               <button
                 onClick={() => setDarkMode(!darkMode)}
@@ -707,7 +721,13 @@ function Dashboard({ user, onLogout, darkMode, setDarkMode, fontSize, setFontSiz
             </svg>
           </button>
           <span className={`font-bold ${fs.sm}`}>{tabs.find(t => t.id === activeTab)?.label}</span>
-          <div className="w-10" />
+          <button
+            onClick={onHome}
+            className={`p-2 rounded-lg ${darkMode ? 'hover:bg-gray-800' : 'hover:bg-gray-100'} transition-all`}
+            title="Home"
+          >
+            🏠
+          </button>
         </header>
 
         {/* Content */}
