@@ -109,10 +109,24 @@ export default function App() {
     );
   }
 
+  const handleHome = () => {
+    setUser(null);
+    localStorage.removeItem('user');
+    setShowLanding(true);
+  };
+
   return (
     <div className={`min-h-screen transition-colors duration-300 ${darkMode ? 'bg-gray-950 text-white' : 'bg-gray-50 text-gray-900'}`}>
       {user ? (
-        <Dashboard user={user} onLogout={handleLogout} onHome={handleHome} darkMode={darkMode} setDarkMode={setDarkMode} fontSize={fontSize} setFontSize={setFontSize} />
+        <Dashboard 
+          user={user} 
+          onLogout={handleLogout} 
+          onHome={handleHome}
+          darkMode={darkMode} 
+          setDarkMode={setDarkMode} 
+          fontSize={fontSize} 
+          setFontSize={setFontSize} 
+        />
       ) : showLanding ? (
         <LandingPage onGetStarted={handleGetStarted} darkMode={darkMode} setDarkMode={setDarkMode} />
       ) : (
