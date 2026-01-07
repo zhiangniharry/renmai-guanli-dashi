@@ -414,33 +414,50 @@ async def complete_schedule(schedule_id: int, username: str, chat_content: str =
         raise HTTPException(status_code=404, detail="Task not found")
     
     # Update status to Done
-    
-    # Update status to Done
     cursor.execute("UPDATE schedule SET status = 'Done' WHERE rowid = ?", (schedule_id,))
     
-    # If contact info is provided, update contact and create next task
+    # Update contact if contact_name is provided
     if contact_name:
-        # Update contact history
+        # Find the contact by name
         cursor.execute("SELECT * FROM contacts WHERE name = ?", (contact_name,))
         contact = cursor.fetchone()
         if contact:
-            new_history = (contact['chat_history'] or "") + f"
-[{datetime.now().date()}] {chat_content}"
+            # Update chat history
+            current_history = contact['chat_history'] if contact['chat_history'] else ""
+            timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            new_entry = f"[{timestamp}] {chat_content}"
+            updated_history = current_history + "\n" + new_entry if current_history else new_entry
+            
+            # Update the contact
             cursor.execute(
-                "UPDATE contacts SET chat_history = ?, next_action_plan = ?, last_contact = ?, next_contact = ? WHERE name = ?",
-                (new_history, next_action_plan, datetime.now().date().isoformat(), next_contact_date, contact_name)
+                """UPDATE contacts 
+                   SET chat_history = ?, 
+                       next_action_plan = ?, 
+                       last_contact = ?, 
+                       next_contact = ? 
+                   WHERE name = ?""",
+                (updated_history, 
+                 next_action_plan, 
+                 datetime.now().date().isoformat(), 
+                 next_contact_date, 
+                 contact_name)
             )
-        
-        # Create new task for next contact
-        if next_contact_date:
-            cursor.execute(
-                "INSERT INTO schedule (date, content, priority, status) VALUES (?, ?, '普通', '待办')",
-                (next_contact_date, f"与 {contact_name} 沟通: {next_action_plan}")
-            )
-
+    
+    # Create a new schedule task for next contact if next_contact_date is provided
+    if next_contact_date and next_action_plan:
+        # Determine priority from the original task
+        priority = task.get('priority', '普通')
+        # Create a new schedule entry
+        cursor.execute(
+            """INSERT INTO schedule (date, content, priority, status, repeat_type) 
+               VALUES (?, ?, ?, '待办', '')""",
+            (next_contact_date, 
+             f"Follow up with {contact_name}: {next_action_plan}" if contact_name else next_action_plan,
+             priority)
+        )
     
     # Handle repeat tasks
-    if task['repeat_type'] != 'none':
+    if task['repeat_type'] and task['repeat_type'] != 'none':
         next_date = None
         current_date = datetime.strptime(task['date'], '%Y-%m-%d').date()
         
@@ -454,9 +471,14 @@ async def complete_schedule(schedule_id: int, username: str, chat_content: str =
             next_date = current_date + timedelta(days=365)
         
         if next_date:
+            # Fix: use 'content' instead of 'task'
             cursor.execute(
-                "INSERT INTO schedule (date, task, priority, status, repeat_type) VALUES (?, ?, ?, 'Pending', ?)",
-                (next_date.isoformat(), task['task'], task['priority'], task['repeat_type'])
+                """INSERT INTO schedule (date, content, priority, status, repeat_type) 
+                   VALUES (?, ?, ?, '待办', ?)""",
+                (next_date.isoformat(), 
+                 task['content'], 
+                 task.get('priority', '普通'), 
+                 task['repeat_type'])
             )
     
     conn.commit()
