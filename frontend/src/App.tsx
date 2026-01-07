@@ -72,7 +72,7 @@ export default function App() {
     const savedUser = localStorage.getItem('user');
     if (savedUser) {
       setUser(JSON.parse(savedUser));
-      setShowLanding(false);
+      // Don't set showLanding to false here - let the user decide
     }
     setLoading(false);
   }, []);
