@@ -4,7 +4,7 @@
 # This script should be run from the project root directory
 
 # Change to the correct working directory
-WORKING_DIR="/root/aider修改版_relationship_master_react_version"
+WORKING_DIR="/root/relationship_master_react_version"
 cd "$WORKING_DIR"
 
 # Check if main.py exists
@@ -12,6 +12,10 @@ if [ ! -f "main.py" ]; then
     echo "Error: main.py not found in $WORKING_DIR"
     exit 1
 fi
+
+# Install Python dependencies
+echo "Installing Python dependencies..."
+pip install fastapi uvicorn sqlite3 pydantic
 
 # Check if uvicorn is installed
 if ! command -v uvicorn &> /dev/null; then
