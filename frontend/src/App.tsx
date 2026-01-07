@@ -121,7 +121,6 @@ export default function App() {
 // ==================== Landing Page ====================
 function LandingPage({ onGetStarted, darkMode, setDarkMode }: { onGetStarted: () => void; darkMode: boolean; setDarkMode: (v: boolean) => void }) {
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
-  const [showManual, setShowManual] = useState(false);
   const [showChineseManual, setShowChineseManual] = useState(false);
 
   useEffect(() => {
