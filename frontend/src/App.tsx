@@ -65,65 +65,25 @@ export default function App() {
   const [showLanding, setShowLanding] = useState(true);
   const [fontSize, setFontSize] = useState<FontSize>(() => {
     const saved = localStorage.getItem('fontSize');
-    return (saved as FontSize) || 'small';
-  });
-
-  useEffect(() => {
-    const savedUser = localStorage.getItem('user');
-    if (savedUser) {
-      setUser(JSON.parse(savedUser));
-      // Don't set showLanding to false here - let the user decide
-    }
-    setLoading(false);
-  }, []);
-
-  useEffect(() => {
-    localStorage.setItem('fontSize', fontSize);
-  }, [fontSize]);
-
-  const handleLogin = (userData: User) => {
-    setUser(userData);
-    localStorage.setItem('user', JSON.stringify(userData));
-    setShowLanding(false);
-  };
-
-  const handleLogout = () => {
-    setUser(null);
-    localStorage.removeItem('user');
-    setShowLanding(true);
-  };
-
-  const handleHome = () => {
-    setShowLanding(true);
-  };
-
-  const handleGetStarted = () => {
-    setShowLanding(false);
-  };
-
-  if (loading) {
-    return (
-      <div className={`min-h-screen flex items-center justify-center ${darkMode ? 'bg-gray-950' : 'bg-gray-50'}`}>
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-indigo-500"></div>
-      </div>
+      return (
+    <div className={`min-h-screen transition-colors duration-300 ${darkMode ? "bg-gray-950 text-white" : "bg-gray-50 text-gray-900"}`}>
+      {showLanding ? (
+        <LandingPage onGetStarted={handleGetStarted} darkMode={darkMode} setDarkMode={setDarkMode} />
+      ) : user ? (
+        <Dashboard user={user} onLogout={handleLogout} onHome={handleHome} darkMode={darkMode} setDarkMode={setDarkMode} fontSize={fontSize} setFontSize={setFontSize} />
+      ) : (
+        <AuthPage onLogin={handleLogin} darkMode={darkMode} setDarkMode={setDarkMode} fontSize={fontSize} onBack={() => setShowLanding(true)} onHome={handleHome} />
+      )}
+    </div>div>
     );
   }
 
   return (
     <div className={`min-h-screen transition-colors duration-300 ${darkMode ? 'bg-gray-950 text-white' : 'bg-gray-50 text-gray-900'}`}>
-      {showLanding ? (<LandingPage onGetStarted={handleGetStarted} darkMode={darkMode} setDarkMode={setDarkMode} />) : user ? (
-        <Dashboard 
-          user={user} 
-          onLogout={handleLogout} 
-          onHome={handleHome}
-          darkMode={darkMode} 
-          setDarkMode={setDarkMode} 
-          fontSize={fontSize} 
-          setFontSize={setFontSize} 
-        />
-      ) : (
+      {showLanding ? (
         <LandingPage onGetStarted={handleGetStarted} darkMode={darkMode} setDarkMode={setDarkMode} />
-      ) : (
+      ) : user ? (
+        <Dashboard 
         <AuthPage onLogin={handleLogin} darkMode={darkMode} setDarkMode={setDarkMode} fontSize={fontSize} onBack={() => setShowLanding(true)} onHome={handleHome} />
       )}
     </div>
