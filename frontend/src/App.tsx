@@ -142,7 +142,7 @@ export default function App() {
 }
 
 // ==================== Landing Page ====================
-function LandingPage({ onGetStarted, darkMode, setDarkMode }: { onGetStarted: () => void; darkMode: boolean; setDarkMode: (v: boolean) => void }) {
+function LandingPage({ onGetStarted, darkMode, }: { onGetStarted: () => void; darkMode: boolean; setDarkMode: (v: boolean) => void }) {
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
   const [showChineseManual, setShowChineseManual] = useState(false);
 
@@ -150,96 +150,39 @@ function LandingPage({ onGetStarted, darkMode, setDarkMode }: { onGetStarted: ()
     const handleMouseMove = (e: MouseEvent) => {
       setMousePosition({ x: e.clientX, y: e.clientY });
     };
-    window.addEventListener('mousemove', handleMouseMove);
-    return () => window.removeEventListener('mousemove', handleMouseMove);
+    window.addEventListener("mousemove", handleMouseMove);
+    return () => window.removeEventListener("mousemove", handleMouseMove);
   }, []);
-
-  const features = [
-    { icon: '🤖', title: 'AI 智能助手', desc: '用自然语言管理你的人脉，AI帮你记录、提醒、分析' },
-    { icon: '👥', title: '人脉管理', desc: '系统化管理联系人，记录每次互动，永不遗忘重要关系' },
-    { icon: '📅', title: '智能日程', desc: '自动提醒联系时间，让你的人脉维护永不断档' },
-    { icon: '💡', title: '关系洞察', desc: '分析你的社交网络，发现潜在机会和需要关注的关系' },
-  ];
 
   return (
     <div className="min-h-screen overflow-hidden relative">
       {/* Animated Background */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
-        {/* Gradient Orbs */}
         <div 
           className="absolute w-[800px] h-[800px] rounded-full opacity-30 blur-3xl transition-all duration-1000"
           style={{
-            background: 'radial-gradient(circle, rgba(99,102,241,0.4) 0%, transparent 70%)',
+            background: "radial-gradient(circle, rgba(99,102,241,0.4) 0%, transparent 70%)",
             left: mousePosition.x * 0.02 - 400,
             top: mousePosition.y * 0.02 - 400,
           }}
         />
-        <div 
-          className="absolute w-[600px] h-[600px] rounded-full opacity-20 blur-3xl"
-          style={{
-            background: 'radial-gradient(circle, rgba(168,85,247,0.4) 0%, transparent 70%)',
-            right: -200,
-            top: '20%',
-          }}
-        />
-        <div 
-          className="absolute w-[500px] h-[500px] rounded-full opacity-20 blur-3xl"
-          style={{
-            background: 'radial-gradient(circle, rgba(236,72,153,0.3) 0%, transparent 70%)',
-            left: '10%',
-            bottom: -200,
-          }}
-        />
-        {/* Grid Pattern */}
-        <div 
-          className="absolute inset-0 opacity-[0.02]"
-          style={{
-            backgroundImage: `linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px)`,
-            backgroundSize: '50px 50px',
-          }}
-        />
-        {/* Floating Particles */}
-        {[...Array(20)].map((_, i) => (
-          <div
-            key={i}
-            className="absolute w-1 h-1 bg-indigo-400 rounded-full opacity-40 animate-pulse"
-            style={{
-              left: `${Math.random() * 100}%`,
-              top: `${Math.random() * 100}%`,
-              animationDelay: `${Math.random() * 3}s`,
-              animationDuration: `${2 + Math.random() * 3}s`,
-            }}
-          />
-        ))}
       </div>
 
       {/* Header */}
       <header className="relative z-10 flex items-center justify-between p-6 lg:px-12">
         <div className="flex items-center gap-3">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center shadow-lg shadow-indigo-500/30 animate-pulse">
+          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center shadow-lg shadow-indigo-500/30">
             <span className="text-2xl">🤝</span>
           </div>
           <span className="font-bold text-xl bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">
-            Relationship Master
+            人脉管理大师
           </span>
         </div>
         <div className="flex items-center gap-4">
-          <button
-            onClick={() => setShowChineseManual(true)}
-            className={`px-5 py-3 rounded-xl font-medium transition-all duration-300 ${darkMode ? 'bg-gray-800/50 hover:bg-gray-700/50 text-gray-200' : 'bg-white/50 hover:bg-white/80 text-gray-800'} backdrop-blur-sm`}
-          >
+          <button onClick={() => setShowChineseManual(true)} className={`px-5 py-3 rounded-xl font-medium transition-all duration-300 ${darkMode ? "bg-gray-800/50 text-gray-200" : "bg-white/50 text-gray-800"} backdrop-blur-sm`}>
             用户手册
           </button>
-          <button
-            onClick={() => setDarkMode(!darkMode)}
-            className={`p-3 rounded-xl transition-all duration-300 ${darkMode ? 'bg-gray-800/50 hover:bg-gray-700/50' : 'bg-white/50 hover:bg-white/80'} backdrop-blur-sm`}
-          >
-            {darkMode ? '☀️' : '🌙'}
-          </button>
-          <button
-            onClick={onGetStarted}
-            className="px-6 py-3 rounded-xl font-semibold bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 text-white shadow-lg shadow-indigo-500/30 hover:shadow-indigo-500/50 transition-all duration-300 hover:scale-105"
-          >
+          <button onClick={onGetStarted} className="px-6 py-3 rounded-xl font-semibold bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 text-white shadow-lg shadow-indigo-500/30 hover:scale-105 transition-all">
             登录
           </button>
         </div>
@@ -247,232 +190,87 @@ function LandingPage({ onGetStarted, darkMode, setDarkMode }: { onGetStarted: ()
 
       {/* Hero Section */}
       <main className="relative z-10 flex flex-col items-center justify-center px-6 pt-12 lg:pt-20">
-        {/* Badge */}
-        <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-indigo-500/10 to-purple-500/10 border border-indigo-500/20 mb-8 animate-bounce">
-          <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
-          <span className="text-sm text-indigo-300">AI驱动的下一代人脉管理</span>
+        <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-indigo-500/10 to-purple-500/10 border border-indigo-500/20 mb-8">
+          <span className="text-sm text-indigo-300">长袖善舞，多钱善贾 —— 范蠡</span>
         </div>
 
-        {/* Main Title */}
         <h1 className="text-4xl sm:text-5xl lg:text-7xl font-black text-center mb-6 leading-tight">
           <span className="block bg-gradient-to-r from-white via-indigo-200 to-white bg-clip-text text-transparent">
             你的人脉
           </span>
-          <span className="block bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 bg-clip-text text-transparent animate-gradient">
+          <span className="block bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">
             价值千万
           </span>
         </h1>
 
-        {/* Subtitle */}
-        <p className="text-lg sm:text-xl text-gray-400 text-center max-w-2xl mb-12 leading-relaxed">
-          用 <span className="text-indigo-400 font-semibold">AI</span> 管理你的社交网络，
-          <span className="text-purple-400 font-semibold">自动提醒</span>联系时间，
-          <span className="text-pink-400 font-semibold">深度分析</span>关系价值。
-          <br />
-          <span className="text-white font-semibold">让每一段关系都不被遗忘。</span>
-        </p>
-
-        {/* CTA Buttons */}
-        <div className="flex flex-col sm:flex-row gap-4 mb-16">
-          <button
-            onClick={onGetStarted}
-            className="group relative px-8 py-4 rounded-2xl font-bold text-lg bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 text-white shadow-2xl shadow-indigo-500/30 hover:shadow-indigo-500/50 transition-all duration-300 hover:scale-105 overflow-hidden"
-          >
-            <span className="relative z-10 flex items-center gap-2">
-              开始使用
-              <svg className="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
-              </svg>
-            </span>
-            <div className="absolute inset-0 bg-gradient-to-r from-pink-500 via-purple-500 to-indigo-500 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-          </button>
-          <button 
-            onClick={() => setShowChineseManual(true)}
-            className="px-8 py-4 rounded-2xl font-bold text-lg border-2 border-gray-700 hover:border-indigo-500 text-gray-300 hover:text-white transition-all duration-300 hover:scale-105 backdrop-blur-sm"
-          >
-            了解更多 ↓
-          </button>
-        </div>
-
-        {/* Stats */}
-        <div className="flex flex-wrap justify-center gap-8 lg:gap-16 mb-20">
-          {[
-            { value: '10,000+', label: '活跃用户' },
-            { value: '500万+', label: '管理的联系人' },
-            { value: '98%', label: '用户满意度' },
-          ].map((stat, i) => (
-            <div key={i} className="text-center">
-              <div className="text-3xl lg:text-4xl font-black bg-gradient-to-r from-indigo-400 to-purple-400 bg-clip-text text-transparent">
-                {stat.value}
-              </div>
-              <div className="text-gray-500 text-sm mt-1">{stat.label}</div>
-            </div>
-          ))}
-        </div>
-
-        {/* Features Grid */}
-        <div className="w-full max-w-5xl grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-20">
-          {features.map((feature, i) => (
-            <div
-              key={i}
-              className="group p-6 rounded-3xl bg-gradient-to-br from-gray-900/50 to-gray-800/30 border border-gray-800 hover:border-indigo-500/50 backdrop-blur-sm transition-all duration-500 hover:scale-105 hover:shadow-2xl hover:shadow-indigo-500/10"
-            >
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-500/20 to-purple-500/20 flex items-center justify-center text-3xl mb-4 group-hover:scale-110 transition-transform duration-300">
-                {feature.icon}
-              </div>
-              <h3 className="font-bold text-lg mb-2 text-white group-hover:text-indigo-300 transition-colors">
-                {feature.title}
-              </h3>
-              <p className="text-gray-500 text-sm leading-relaxed">
-                {feature.desc}
-              </p>
-            </div>
-          ))}
-        </div>
-
-        {/* Bottom CTA */}
-        <div className="w-full max-w-3xl p-8 lg:p-12 rounded-3xl bg-gradient-to-r from-indigo-500/10 via-purple-500/10 to-pink-500/10 border border-indigo-500/20 text-center mb-20">
-          <h2 className="text-2xl lg:text-3xl font-bold mb-4">
-            准备好<span className="text-indigo-400">升级</span>你的人脉管理了吗？
-          </h2>
-          <p className="text-gray-400 mb-6">
-            免费开始，无需信用卡。AI助手24小时为你服务。
+        <div className="max-w-3xl text-center mb-12 space-y-6">
+          <p className="text-xl text-gray-300 leading-relaxed italic">
+            “忙碌不是疏远的借口，却是生疏的开始。”
           </p>
-          <button
-            onClick={onGetStarted}
-            className="px-8 py-4 rounded-2xl font-bold bg-white text-gray-900 hover:bg-indigo-100 transition-all duration-300 hover:scale-105 shadow-lg"
-          >
-            立即免费注册 →
+          <p className="text-lg text-gray-400 leading-relaxed">
+            在这个快节奏的时代，我们总是在奔跑，却常常弄丢了那些曾经并肩的人。<br/>
+            两年不联系的朋友，再见已是路人。那些本该深耕的资源，在沉默中悄然枯萎。
+          </p>
+          <p className="text-xl text-white font-medium">
+            人到用时方恨少，莫等闲，白了少年头，空悲切。
+          </p>
+        </div>
+
+        <div className="flex flex-col sm:flex-row gap-4 mb-20">
+          <button onClick={onGetStarted} className="px-10 py-5 rounded-2xl font-bold text-xl bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 text-white shadow-2xl shadow-indigo-500/40 hover:scale-105 transition-all">
+            开启你的社交资产管理
           </button>
+        </div>
+
+        {/* Features */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-7xl w-full px-6 mb-20">
+          {[
+            { icon: "📜", title: "商圣智慧", desc: "效法范蠡，深谙人情往来，将社交转化为持久的资产。" },
+            { icon: "🧠", title: "AI 记忆", desc: "不再遗忘任何细节，AI 帮你记录每一次深度交流。" },
+            { icon: "⏰", title: "温情提醒", desc: "在最恰当的时间，送去最自然的问候，拒绝生疏。" },
+            { icon: "📈", title: "关系洞察", desc: "看清你的社交版图，发现那些被你忽略的千万价值。" }
+          ].map((f, i) => (
+            <div key={i} className="p-8 rounded-3xl bg-gray-900/50 border border-gray-800 backdrop-blur-sm hover:border-indigo-500/50 transition-all">
+              <div className="text-4xl mb-4">{f.icon}</div>
+              <h3 className="text-xl font-bold mb-2 text-white">{f.title}</h3>
+              <p className="text-gray-400 leading-relaxed">{f.desc}</p>
+            </div>
+          ))}
         </div>
       </main>
 
-
-      {/* Chinese User Manual Modal */}
       {showChineseManual && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
-          <div className={`relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl shadow-2xl ${darkMode ? 'bg-gray-900 text-white' : 'bg-white text-gray-900'}`}>
-            {/* Close button */}
-            <button
-              onClick={() => setShowChineseManual(false)}
-              className="absolute top-4 right-4 z-10 p-2 rounded-full bg-gray-800/50 hover:bg-gray-700/50 transition-colors"
-            >
-              ✕
-            </button>
-            
-            {/* Header */}
-            <div className="sticky top-0 p-6 border-b bg-gradient-to-r from-blue-500/10 to-cyan-500/10 backdrop-blur-sm rounded-t-3xl">
-              <h2 className="text-3xl font-bold mb-2">📖 用户手册</h2>
-              <p className="text-lg opacity-80">Relationship Master 中文使用指南</p>
-            </div>
-            
-            {/* Content */}
-            <div className="p-6 space-y-6">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+          <div className="relative w-full max-w-2xl bg-gray-900 border border-gray-800 rounded-3xl p-8 shadow-2xl">
+            <button onClick={() => setShowChineseManual(false)} className="absolute top-6 right-6 text-gray-400 hover:text-white text-2xl">✕</button>
+            <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-indigo-400 to-purple-400 bg-clip-text text-transparent">📖 用户手册</h2>
+            <div className="space-y-6 text-gray-300 overflow-y-auto max-h-[60vh] pr-4">
               <section>
-                <h3 className="text-2xl font-bold mb-3 text-blue-400">🌟 快速开始</h3>
-                <ul className="space-y-4 ml-4">
-                  <li className="flex items-start">
-                    <div className="w-8 h-8 rounded-full bg-gradient-to-r from-blue-500 to-cyan-500 flex items-center justify-center mr-3 flex-shrink-0">
-                      <span className="font-bold">1</span>
-                    </div>
-                    <div>
-                      <h4 className="font-bold text-lg mb-1">登录</h4>
-                      <p className="text-gray-400">使用您的账号登录系统。</p>
-                    </div>
-                  </li>
-                  <li className="flex items-start">
-                    <div className="w-8 h-8 rounded-full bg-gradient-to-r from-blue-500 to-cyan-500 flex items-center justify-center mr-3 flex-shrink-0">
-                      <span className="font-bold">2</span>
-                    </div>
-                    <div>
-                      <h4 className="font-bold text-lg mb-1">关系管理</h4>
-                      <p className="text-gray-400">您可以添加、编辑和删除您的社交关系。</p>
-                    </div>
-                  </li>
-                  <li className="flex items-start">
-                    <div className="w-8 h-8 rounded-full bg-gradient-to-r from-blue-500 to-cyan-500 flex items-center justify-center mr-3 flex-shrink-0">
-                      <span className="font-bold">3</span>
-                    </div>
-                    <div>
-                      <h4 className="font-bold text-lg mb-1">智能分析</h4>
-                      <p className="text-gray-400">系统会根据您的互动记录提供建议。</p>
-                    </div>
-                  </li>
-                  <li className="flex items-start">
-                    <div className="w-8 h-8 rounded-full bg-gradient-to-r from-blue-500 to-cyan-500 flex items-center justify-center mr-3 flex-shrink-0">
-                      <span className="font-bold">4</span>
-                    </div>
-                    <div>
-                      <h4 className="font-bold text-lg mb-1">提醒功能</h4>
-                      <p className="text-gray-400">重要日子不再错过。</p>
-                    </div>
-                  </li>
-                </ul>
+                <h3 className="text-xl font-bold text-white mb-2">1. 快速开始</h3>
+                <p>点击“登录”进入系统。如果您是第一次使用，系统会自动为您创建环境。</p>
               </section>
-
-              <section className={`p-4 rounded-2xl ${darkMode ? 'bg-gray-800/50' : 'bg-gray-100'}`}>
-                <h3 className="text-2xl font-bold mb-3 text-cyan-400">💡 使用提示</h3>
-                <ul className="space-y-2 ml-4">
-                  <li className="flex items-start">
-                    <span className="mr-2">•</span>
-                    <span>定期更新联系人信息，保持记录准确</span>
-                  </li>
-                  <li className="flex items-start">
-                    <span className="mr-2">•</span>
-                    <span>利用AI助手智能安排联系时间</span>
-                  </li>
-                  <li className="flex items-start">
-                    <span className="mr-2">•</span>
-                    <span>设置合理的提醒间隔，维护重要关系</span>
-                  </li>
-                  <li className="flex items-start">
-                    <span className="mr-2">•</span>
-                    <span>使用导出功能备份您的数据</span>
-                  </li>
-                </ul>
+              <section>
+                <h3 className="text-xl font-bold text-white mb-2">2. 关系管理</h3>
+                <p>在“联系人”页面添加您的重要人脉。记录他们的喜好、职业以及你们的过往互动。</p>
               </section>
-
-              <div className="text-center pt-4 border-t">
-                <p className="text-lg font-semibold mb-2">需要更多帮助？</p>
-                <p className="opacity-80">联系支持：support@relationshipmaster.ai</p>
-              </div>
+              <section>
+                <h3 className="text-xl font-bold text-white mb-2">3. 智能分析</h3>
+                <p>利用 AI 对话功能，您可以询问：“我该如何跟张总进一步沟通？”AI 会根据记录给出建议。</p>
+              </section>
+              <section>
+                <h3 className="text-xl font-bold text-white mb-2">4. 提醒功能</h3>
+                <p>在“日程”中查看待办。系统会根据您的设置，在关系即将生疏时提醒您进行问候。</p>
+              </section>
             </div>
-            
-            {/* Footer */}
-            <div className="p-4 border-t text-center">
-              <button
-                onClick={() => setShowChineseManual(false)}
-                className="px-6 py-3 rounded-xl font-semibold bg-gradient-to-r from-blue-500 to-cyan-500 text-white hover:shadow-lg transition-all"
-              >
-                明白了，开始使用
-              </button>
-            </div>
+            <button onClick={() => setShowChineseManual(false)} className="w-full mt-8 py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold transition-all">
+              明白了，开始使用
+            </button>
           </div>
         </div>
       )}
-
-      {/* Footer */}
-      <footer className="relative z-10 border-t border-gray-800 py-8 px-6 text-center text-gray-500 text-sm">
-        <p>© 2026 Relationship Master. 用AI重新定义人脉管理。</p>
-      </footer>
-
-      {/* CSS for gradient animation */}
-      <style>{`
-        @keyframes gradient {
-          0%, 100% { background-position: 0% 50%; }
-          50% { background-position: 100% 50%; }
-        }
-        .animate-gradient {
-          background-size: 200% 200%;
-          animation: gradient 3s ease infinite;
-        }
-      `}</style>
-      {/* Note: All references to showManual have been removed */}
-
     </div>
   );
 }
-
 // ==================== Auth Page ====================
 function AuthPage({ onLogin, darkMode, setDarkMode, fontSize, onBack, onHome }: { onLogin: (user: User) => void; darkMode: boolean; setDarkMode: (v: boolean) => void; fontSize: FontSize; onBack: () => void; onHome: () => void }) {
   const [isLogin, setIsLogin] = useState(true);
@@ -569,7 +367,7 @@ function AuthPage({ onLogin, darkMode, setDarkMode, fontSize, onBack, onHome }: 
               <span className="text-3xl">🤝</span>
             </div>
             <h1 className={`${fs.xl} font-bold bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 bg-clip-text text-transparent`}>
-              Relationship Master
+              人脉管理大师
             </h1>
             <p className={`mt-2 ${fs.sm} ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
               AI-Powered Relationship Management
@@ -669,7 +467,7 @@ function Dashboard({ user, onLogout, onHome, darkMode, setDarkMode, fontSize, se
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center">
               <span className="text-xl">🤝</span>
             </div>
-            <span className={`font-bold ${fs.lg}`}>Relationship Master</span>
+            <span className={`font-bold ${fs.lg}`}>人脉管理大师</span>
           </div>
 
           {/* Navigation */}
