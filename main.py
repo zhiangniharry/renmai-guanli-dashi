@@ -486,6 +486,85 @@ async def complete_schedule(schedule_id: int, username: str, chat_content: str =
     
     return {"success": True}
 
+class InteractionData(BaseModel):
+    contact_name: Optional[str] = None
+    chat_summary: Optional[str] = None
+    next_action_plan: Optional[str] = None
+    next_contact_date: Optional[str] = None
+    create_follow_up: bool = True
+
+@app.post("/api/schedule/{schedule_id}/complete_with_interaction")
+async def complete_schedule_with_interaction(
+    schedule_id: int, 
+    username: str, 
+    interaction: InteractionData
+):
+    conn = get_user_db(username)
+    cursor = conn.cursor()
+    
+    # Get the task
+    cursor.execute("SELECT rowid as id, * FROM schedule WHERE rowid = ?", (schedule_id,))
+    task = cursor.fetchone()
+    
+    if not task:
+        conn.close()
+        raise HTTPException(status_code=404, detail="Task not found")
+    
+    # Update status to Done
+    cursor.execute("UPDATE schedule SET status = 'Done' WHERE rowid = ?", (schedule_id,))
+    
+    # If we have contact information, update the contact
+    if interaction.contact_name and interaction.create_follow_up:
+        # Find the contact
+        cursor.execute("SELECT * FROM contacts WHERE name = ?", (interaction.contact_name,))
+        contact = cursor.fetchone()
+        
+        if contact:
+            # Update chat_history and next_action_plan
+            current_chat_history = contact['chat_history'] or ""
+            current_next_action_plan = contact['next_action_plan'] or ""
+            
+            # Append new information
+            new_chat_history = f"{current_chat_history}\n{datetime.now().strftime('%Y-%m-%d')}: {interaction.chat_summary or ''}".strip()
+            new_next_action_plan = interaction.next_action_plan or current_next_action_plan
+            
+            cursor.execute(
+                "UPDATE contacts SET chat_history = ?, next_action_plan = ?, last_contact = ? WHERE id = ?",
+                (new_chat_history, new_next_action_plan, datetime.now().date().isoformat(), contact['id'])
+            )
+            
+            # Create a new task for next contact if date is provided
+            if interaction.next_contact_date:
+                cursor.execute(
+                    "INSERT INTO schedule (date, content, priority, status, repeat_type) VALUES (?, ?, ?, 'Pending', 'none')",
+                    (interaction.next_contact_date, f"Follow up with {interaction.contact_name}", "Medium",)
+                )
+    
+    # Handle repeat tasks (original functionality)
+    if task['repeat_type'] and task['repeat_type'] != 'none':
+        next_date = None
+        current_date = datetime.strptime(task['date'], '%Y-%m-%d').date()
+        
+        if task['repeat_type'] == 'daily':
+            next_date = current_date + timedelta(days=1)
+        elif task['repeat_type'] == 'weekly':
+            next_date = current_date + timedelta(weeks=1)
+        elif task['repeat_type'] == 'monthly':
+            next_date = current_date + timedelta(days=30)
+        elif task['repeat_type'] == 'yearly':
+            next_date = current_date + timedelta(days=365)
+        
+        if next_date:
+            cursor.execute(
+                "INSERT INTO schedule (date, content, priority, status, repeat_type) VALUES (?, ?, ?, 'Pending', ?)",
+                (next_date.isoformat(), task['content'], task['priority'], task['repeat_type'])
+            )
+    
+    conn.commit()
+    conn.close()
+    
+    return {"success": True}
+
 # ==================== Chat API ====================
 @app.post("/api/chat")
 async def chat(username: str, message: ChatMessage):
