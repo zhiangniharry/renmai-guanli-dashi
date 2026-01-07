@@ -401,7 +401,7 @@ async def delete_schedule(schedule_id: int, username: str):
     return {"success": True}
 
 @app.post("/api/schedule/{schedule_id}/complete")
-async def complete_schedule(schedule_id: int, username: str, next_contact_date: str = ""):
+async def complete_schedule(schedule_id: int, username: str, chat_content: str = "", next_action_plan: str = "", next_contact_date: str = "", contact_name: str = ""):
     conn = get_user_db(username)
     cursor = conn.cursor()
     
@@ -414,7 +414,30 @@ async def complete_schedule(schedule_id: int, username: str, next_contact_date: 
         raise HTTPException(status_code=404, detail="Task not found")
     
     # Update status to Done
-    cursor.execute("UPDATE schedule SET status = 'Done' WHERE id = ?", (schedule_id,))
+    
+    # Update status to Done
+    cursor.execute("UPDATE schedule SET status = 'Done' WHERE rowid = ?", (schedule_id,))
+    
+    # If contact info is provided, update contact and create next task
+    if contact_name:
+        # Update contact history
+        cursor.execute("SELECT * FROM contacts WHERE name = ?", (contact_name,))
+        contact = cursor.fetchone()
+        if contact:
+            new_history = (contact['chat_history'] or "") + f"
+[{datetime.now().date()}] {chat_content}"
+            cursor.execute(
+                "UPDATE contacts SET chat_history = ?, next_action_plan = ?, last_contact = ?, next_contact = ? WHERE name = ?",
+                (new_history, next_action_plan, datetime.now().date().isoformat(), next_contact_date, contact_name)
+            )
+        
+        # Create new task for next contact
+        if next_contact_date:
+            cursor.execute(
+                "INSERT INTO schedule (date, content, priority, status) VALUES (?, ?, '普通', '待办')",
+                (next_contact_date, f"与 {contact_name} 沟通: {next_action_plan}")
+            )
+
     
     # Handle repeat tasks
     if task['repeat_type'] != 'none':
