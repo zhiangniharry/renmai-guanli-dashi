@@ -93,6 +93,10 @@ export default function App() {
     setShowLanding(true);
   };
 
+  const handleHome = () => {
+    setShowLanding(true);
+  };
+
   const handleGetStarted = () => {
     setShowLanding(false);
   };
@@ -451,7 +455,7 @@ function LandingPage({ onGetStarted, darkMode, setDarkMode }: { onGetStarted: ()
 }
 
 // ==================== Auth Page ====================
-function AuthPage({ onLogin, darkMode, setDarkMode, fontSize, onBack }: { onLogin: (user: User) => void; darkMode: boolean; setDarkMode: (v: boolean) => void; fontSize: FontSize; onBack: () => void }) {
+function AuthPage({ onLogin, darkMode, setDarkMode, fontSize, onBack, onHome }: { onLogin: (user: User) => void; darkMode: boolean; setDarkMode: (v: boolean) => void; fontSize: FontSize; onBack: () => void; onHome: () => void }) {
   const [isLogin, setIsLogin] = useState(true);
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
