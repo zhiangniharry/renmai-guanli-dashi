@@ -109,12 +109,6 @@ export default function App() {
     );
   }
 
-  const handleHome = () => {
-    setUser(null);
-    localStorage.removeItem('user');
-    setShowLanding(true);
-  };
-
   return (
     <div className={`min-h-screen transition-colors duration-300 ${darkMode ? 'bg-gray-950 text-white' : 'bg-gray-50 text-gray-900'}`}>
       {user ? (
@@ -537,14 +531,17 @@ function AuthPage({ onLogin, darkMode, setDarkMode, fontSize, onBack, onHome }: 
           </svg>
           <span className="text-sm">返回</span>
         </button>
+        <button
+          onClick={onHome}
+          className={`p-3 rounded-xl transition-all duration-300 flex items-center gap-2 ${darkMode ? 'bg-gray-800/50 hover:bg-gray-700/50' : 'bg-white/50 hover:bg-white/80 shadow-lg'} backdrop-blur-sm`}
+        >
+          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+          </svg>
+          <span className="text-sm">主页</span>
+        </button>
       </div>
       <div className="absolute top-6 right-6 z-10 flex gap-3">
-        <button
-          onClick={onBack}
-          className={`px-5 py-3 rounded-xl font-medium transition-all duration-300 ${darkMode ? 'bg-gray-800/50 hover:bg-gray-700/50 text-gray-200' : 'bg-white/50 hover:bg-white/80 text-gray-800'} backdrop-blur-sm`}
-        >
-          首页
-        </button>
         <button
           onClick={() => setDarkMode(!darkMode)}
           className={`p-3 rounded-xl transition-all duration-300 ${darkMode ? 'bg-gray-800/50 hover:bg-gray-700/50' : 'bg-white/50 hover:bg-white/80 shadow-lg'} backdrop-blur-sm`}
@@ -703,28 +700,26 @@ function Dashboard({ user, onLogout, onHome, darkMode, setDarkMode, fontSize, se
                 </button>
               ))}
             </div>
-            <div className="flex gap-2 mb-2">
+            <div className="grid grid-cols-2 gap-2 mb-2">
               <button
                 onClick={onHome}
-                className={`flex-1 py-2 rounded-lg ${fs.base} transition-all ${darkMode ? 'bg-gray-700 hover:bg-gray-600' : 'bg-white hover:bg-gray-50'}`}
+                className={`py-2 rounded-lg ${fs.base} transition-all ${darkMode ? 'bg-gray-700 hover:bg-gray-600' : 'bg-white hover:bg-gray-50'}`}
               >
                 🏠 Home
               </button>
-            </div>
-            <div className="flex gap-2">
               <button
                 onClick={() => setDarkMode(!darkMode)}
-                className={`flex-1 py-2 rounded-lg ${fs.base} transition-all ${darkMode ? 'bg-gray-700 hover:bg-gray-600' : 'bg-white hover:bg-gray-50'}`}
+                className={`py-2 rounded-lg ${fs.base} transition-all ${darkMode ? 'bg-gray-700 hover:bg-gray-600' : 'bg-white hover:bg-gray-50'}`}
               >
                 {darkMode ? '☀️' : '🌙'}
               </button>
-              <button
-                onClick={onLogout}
-                className={`flex-1 py-2 rounded-lg ${fs.base} bg-red-500/20 text-red-400 hover:bg-red-500/30 transition-all`}
-              >
-                Logout
-              </button>
             </div>
+            <button
+              onClick={onLogout}
+              className={`w-full py-2 rounded-lg ${fs.base} bg-red-500/20 text-red-400 hover:bg-red-500/30 transition-all`}
+            >
+              Logout
+            </button>
           </div>
         </div>
       </aside>
