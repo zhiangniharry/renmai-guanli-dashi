@@ -122,6 +122,7 @@ export default function App() {
 function LandingPage({ onGetStarted, darkMode, setDarkMode }: { onGetStarted: () => void; darkMode: boolean; setDarkMode: (v: boolean) => void }) {
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
   const [showManual, setShowManual] = useState(false);
+  const [showManual, setShowManual] = useState(false);
 
   useEffect(() => {
     const handleMouseMove = (e: MouseEvent) => {
@@ -320,6 +321,183 @@ function LandingPage({ onGetStarted, darkMode, setDarkMode }: { onGetStarted: ()
           </button>
         </div>
       </main>
+
+      {/* User Manual Modal */}
+      {showManual && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+          <div className={`relative w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-3xl shadow-2xl ${darkMode ? 'bg-gray-900 text-white' : 'bg-white text-gray-900'}`}>
+            {/* Close button */}
+            <button
+              onClick={() => setShowManual(false)}
+              className="absolute top-4 right-4 z-10 p-2 rounded-full bg-gray-800/50 hover:bg-gray-700/50 transition-colors"
+            >
+              ✕
+            </button>
+            
+            {/* Header */}
+            <div className="sticky top-0 p-6 border-b bg-gradient-to-r from-indigo-500/10 to-purple-500/10 backdrop-blur-sm rounded-t-3xl">
+              <h2 className="text-3xl font-bold mb-2">📖 Relationship Master User Manual</h2>
+              <p className="text-lg opacity-80">Your complete guide to managing relationships with AI</p>
+            </div>
+            
+            {/* Content */}
+            <div className="p-6 space-y-6">
+              <section>
+                <h3 className="text-2xl font-bold mb-3 text-indigo-400">🌟 Getting Started</h3>
+                <ul className="space-y-2 ml-4">
+                  <li className="flex items-start">
+                    <span className="mr-2">1.</span>
+                    <span><strong>Register/Login:</strong> Create your account or log in to access your personalized dashboard.</span>
+                  </li>
+                  <li className="flex items-start">
+                    <span className="mr-2">2.</span>
+                    <span><strong>Dashboard Overview:</strong> After logging in, you'll see four main sections: AI Chat, Contacts, Schedule, and Admin (if you're an administrator).</span>
+                  </li>
+                  <li className="flex items-start">
+                    <span className="mr-2">3.</span>
+                    <span><strong>Navigation:</strong> Use the sidebar to switch between different features of the application.</span>
+                  </li>
+                </ul>
+              </section>
+
+              <section>
+                <h3 className="text-2xl font-bold mb-3 text-purple-400">🤖 AI Chat Assistant</h3>
+                <p className="mb-2">The AI Chat is your intelligent assistant that helps you manage relationships using natural language.</p>
+                <ul className="space-y-2 ml-4">
+                  <li className="flex items-start">
+                    <span className="mr-2">•</span>
+                    <span><strong>Ask questions:</strong> "Who should I contact this week?" or "Show me today's tasks"</span>
+                  </li>
+                  <li className="flex items-start">
+                    <span className="mr-2">•</span>
+                    <span><strong>Give commands:</strong> "Add a meeting with John tomorrow at 3pm" or "Update contact status for Sarah"</span>
+                  </li>
+                  <li className="flex items-start">
+                    <span className="mr-2">•</span>
+                    <span>The AI understands context and can help with scheduling, contact management, and reminders.</span>
+                  </li>
+                </ul>
+              </section>
+
+              <section>
+                <h3 className="text-2xl font-bold mb-3 text-pink-400">👥 Contacts Management</h3>
+                <p className="mb-2">Keep track of all your important relationships in one place.</p>
+                <ul className="space-y-2 ml-4">
+                  <li className="flex items-start">
+                    <span className="mr-2">•</span>
+                    <span><strong>Add Contacts:</strong> Click "+ Add Contact" to create new contact entries with name, relation, last/next contact dates, and notes.</span>
+                  </li>
+                  <li className="flex items-start">
+                    <span className="mr-2">•</span>
+                    <span><strong>Edit/Delete:</strong> Click on any contact to edit details or delete it.</span>
+                  </li>
+                  <li className="flex items-start">
+                    <span className="mr-2">•</span>
+                    <span><strong>Filter & Search:</strong> Use the search bar and group filter to quickly find specific contacts.</span>
+                  </li>
+                  <li className="flex items-start">
+                    <span className="mr-2">•</span>
+                    <span><strong>Track Interactions:</strong> Record chat history and notes for each contact to remember important details.</span>
+                  </li>
+                </ul>
+              </section>
+
+              <section>
+                <h3 className="text-2xl font-bold mb-3 text-green-400">📅 Schedule & Reminders</h3>
+                <p className="mb-2">Never miss important follow-ups with the smart scheduling system.</p>
+                <ul className="space-y-2 ml-4">
+                  <li className="flex items-start">
+                    <span className="mr-2">•</span>
+                    <span><strong>Add Tasks:</strong> Create scheduled tasks with dates, priorities, and repeat options.</span>
+                  </li>
+                  <li className="flex items-start">
+                    <span className="mr-2">•</span>
+                    <span><strong>Filter Views:</strong> Switch between Today, 1-3 Days, 4-7 Days, Overdue, or All tasks.</span>
+                  </li>
+                  <li className="flex items-start">
+                    <span className="mr-2">•</span>
+                    <span><strong>Mark Complete:</strong> Click the circle next to a task to mark it as done.</span>
+                  </li>
+                  <li className="flex items-start">
+                    <span className="mr-2">•</span>
+                    <span><strong>Priority Levels:</strong> High (red), Medium (yellow), and Low (green) help you focus on what's important.</span>
+                  </li>
+                </ul>
+              </section>
+
+              <section>
+                <h3 className="text-2xl font-bold mb-3 text-yellow-400">⚙️ Admin Features (Administrators Only)</h3>
+                <p className="mb-2">If you have administrator privileges, you can access system-wide statistics and user management.</p>
+                <ul className="space-y-2 ml-4">
+                  <li className="flex items-start">
+                    <span className="mr-2">•</span>
+                    <span><strong>View Statistics:</strong> See total users, daily active users (DAU), and monthly active users (MAU).</span>
+                  </li>
+                  <li className="flex items-start">
+                    <span className="mr-2">•</span>
+                    <span><strong>User Management:</strong> View all registered users and their roles.</span>
+                  </li>
+                </ul>
+              </section>
+
+              <section>
+                <h3 className="text-2xl font-bold mb-3 text-blue-400">🎨 Customization</h3>
+                <ul className="space-y-2 ml-4">
+                  <li className="flex items-start">
+                    <span className="mr-2">•</span>
+                    <span><strong>Dark/Light Mode:</strong> Toggle between themes using the sun/moon icon.</span>
+                  </li>
+                  <li className="flex items-start">
+                    <span className="mr-2">•</span>
+                    <span><strong>Font Size:</strong> Adjust text size (Small, Medium, Large) in the sidebar when logged in.</span>
+                  </li>
+                  <li className="flex items-start">
+                    <span className="mr-2">•</span>
+                    <span><strong>Responsive Design:</strong> The app works perfectly on desktop, tablet, and mobile devices.</span>
+                  </li>
+                </ul>
+              </section>
+
+              <section className={`p-4 rounded-2xl ${darkMode ? 'bg-gray-800/50' : 'bg-gray-100'}`}>
+                <h3 className="text-2xl font-bold mb-3 text-red-400">💡 Tips for Success</h3>
+                <ul className="space-y-2 ml-4">
+                  <li className="flex items-start">
+                    <span className="mr-2">•</span>
+                    <span><strong>Regular Updates:</strong> Update contact information after each interaction.</span>
+                  </li>
+                  <li className="flex items-start">
+                    <span className="mr-2">•</span>
+                    <span><strong>Use AI:</strong> Let the AI assistant help you identify who to contact and when.</span>
+                  </li>
+                  <li className="flex items-start">
+                    <span className="mr-2">•</span>
+                    <span><strong>Set Realistic Reminders:</strong> Schedule follow-ups at appropriate intervals to maintain relationships.</span>
+                  </li>
+                  <li className="flex items-start">
+                    <span className="mr-2">•</span>
+                    <span><strong>Export Data:</strong> Use the export features to backup your contacts and schedule.</span>
+                  </li>
+                </ul>
+              </section>
+
+              <div className="text-center pt-4 border-t">
+                <p className="text-lg font-semibold mb-2">Need more help?</p>
+                <p className="opacity-80">Contact support at: support@relationshipmaster.ai</p>
+              </div>
+            </div>
+            
+            {/* Footer */}
+            <div className="p-4 border-t text-center">
+              <button
+                onClick={() => setShowManual(false)}
+                className="px-6 py-3 rounded-xl font-semibold bg-gradient-to-r from-indigo-500 to-purple-500 text-white hover:shadow-lg transition-all"
+              >
+                Got it! Let's get started
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Footer */}
       <footer className="relative z-10 border-t border-gray-800 py-8 px-6 text-center text-gray-500 text-sm">
