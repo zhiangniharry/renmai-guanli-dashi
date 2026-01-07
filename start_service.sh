@@ -3,9 +3,9 @@
 # Start the Relationship Master FastAPI service in the background
 # This script should be run from the project root directory
 
-# Change to the correct working directory
-WORKING_DIR="/root/relationship_master_react_version"
-cd "$WORKING_DIR"
+# Use the current directory as the working directory
+WORKING_DIR="$(pwd)"
+echo "Using working directory: $WORKING_DIR"
 
 # Check if main.py exists
 if [ ! -f "main.py" ]; then
