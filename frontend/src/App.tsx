@@ -108,7 +108,7 @@ export default function App() {
   return (
     <div className={`min-h-screen transition-colors duration-300 ${darkMode ? 'bg-gray-950 text-white' : 'bg-gray-50 text-gray-900'}`}>
       {user ? (
-        <Dashboard user={user} onLogout={handleLogout} darkMode={darkMode} setDarkMode={setDarkMode} fontSize={fontSize} setFontSize={setFontSize} />
+        <Dashboard user={user} onLogout={handleLogout} onHome={handleHome} darkMode={darkMode} setDarkMode={setDarkMode} fontSize={fontSize} setFontSize={setFontSize} />
       ) : showLanding ? (
         <LandingPage onGetStarted={handleGetStarted} darkMode={darkMode} setDarkMode={setDarkMode} />
       ) : (
@@ -1178,7 +1178,7 @@ function SchedulePanel({ user, darkMode, fontSize }: { user: User; darkMode: boo
     
     const tomorrow = new Date(today);
     tomorrow.setDate(tomorrow.getDate() + 1);
-    const tomorrowStr = tomorrow.toISOString().split('T')[0];
+    
     
     const day3 = new Date(today);
     day3.setDate(day3.getDate() + 3);
