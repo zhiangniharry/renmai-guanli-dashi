@@ -1,0 +1,564 @@
+"""
+Relationship Master - FastAPI Backend
+All APIs in one file for easy maintenance
+Port: 8510
+"""
+
+from fastapi import FastAPI, HTTPException, Depends, status, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import HTMLResponse, FileResponse
+from pydantic import BaseModel
+from typing import Optional, List, Dict, Any
+from datetime import datetime, timedelta
+import sqlite3
+import hashlib
+import json
+import os
+import secrets
+import csv
+import io
+
+# Import AI service
+from chatbot import MultiAgentChatService
+
+app = FastAPI(title="Relationship Master API", version="2.0")
+
+# CORS for React frontend
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# ==================== Database ====================
+DB_PATH = "/root/relationship_master_react_version/users.db"
+USER_DATA_PATH = "/root/relationship_master_react_version/user_data"
+
+def get_db():
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    return conn
+
+def init_db():
+    conn = get_db()
+    cursor = conn.cursor()
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS users (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            username TEXT UNIQUE NOT NULL,
+            password_hash TEXT NOT NULL,
+            is_admin INTEGER DEFAULT 0,
+            created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+            last_login TEXT
+        )
+    ''')
+    conn.commit()
+    conn.close()
+
+init_db()
+
+# ==================== Models ====================
+class UserLogin(BaseModel):
+    username: str
+    password: str
+
+class UserRegister(BaseModel):
+    username: str
+    password: str
+
+class Contact(BaseModel):
+    name: str
+    relation: str = ""
+    last_contact: str = ""
+    next_contact: str = ""
+    chat_history: str = ""
+    notes: str = ""
+    group_name: str = "默认分组"
+    group_name: str = "默认分组"
+
+class ContactUpdate(BaseModel):
+    name: Optional[str] = None
+    relation: Optional[str] = None
+    last_contact: Optional[str] = None
+    next_contact: Optional[str] = None
+    chat_history: Optional[str] = None
+    notes: Optional[str] = None
+    group_name: Optional[str] = None
+    group_name: Optional[str] = None
+
+class Schedule(BaseModel):
+    date: str
+    content: str
+    priority: str = "普通"
+    status: str = "待办"
+    repeat_type: str = ""
+
+class ScheduleUpdate(BaseModel):
+    date: Optional[str] = None
+    content: Optional[str] = None
+    priority: Optional[str] = None
+    status: Optional[str] = None
+    repeat_type: Optional[str] = None
+
+class ChatMessage(BaseModel):
+    message: str
+
+# ==================== Auth Helpers ====================
+def hash_password(password: str) -> str:
+    return hashlib.sha256(password.encode()).hexdigest()
+
+def verify_token(token: str) -> Optional[str]:
+    """Verify token and return username"""
+    conn = get_db()
+    cursor = conn.cursor()
+    cursor.execute("SELECT username FROM users WHERE password_hash LIKE ?", (f"%{token[-16:]}%",))
+    result = cursor.fetchone()
+    conn.close()
+    if result:
+        return result['username']
+    return None
+
+# ==================== User Database Helpers ====================
+def get_user_db_path(username: str) -> str:
+    user_dir = os.path.join(USER_DATA_PATH, username)
+    os.makedirs(user_dir, exist_ok=True)
+    return os.path.join(user_dir, "contacts.db")
+
+def init_user_db(username: str):
+    """Initialize user database - only create if not exists"""
+    db_path = get_user_db_path(username)
+    # If database already exists, don't modify it
+    if os.path.exists(db_path):
+        return
+    
+    conn = sqlite3.connect(db_path)
+    cursor = conn.cursor()
+    
+    # Contacts table (matching original schema)
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS contacts (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT,
+            relation TEXT,
+            last_contact TEXT,
+            next_contact TEXT,
+            notes TEXT,
+            next_action_plan TEXT,
+            chat_history TEXT,
+            group_name TEXT DEFAULT '默认分组'
+        )
+    ''')
+    
+    # Schedule table (matching original schema - no id column)
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS schedule (
+            date TEXT,
+            content TEXT,
+            status TEXT DEFAULT '待办',
+            priority TEXT DEFAULT '普通',
+            repeat_type TEXT DEFAULT NULL
+        )
+    ''')
+    
+    conn.commit()
+    conn.close()
+
+def get_user_db(username: str):
+    db_path = get_user_db_path(username)
+    if not os.path.exists(db_path):
+        init_user_db(username)
+    conn = sqlite3.connect(db_path)
+    conn.row_factory = sqlite3.Row
+    return conn
+
+# ==================== Auth APIs ====================
+@app.post("/api/auth/login")
+async def login(user: UserLogin):
+    conn = get_db()
+    cursor = conn.cursor()
+    password_hash = hash_password(user.password)
+    cursor.execute(
+        "SELECT * FROM users WHERE username = ? AND password_hash = ?",
+        (user.username, password_hash)
+    )
+    result = cursor.fetchone()
+    
+    if result:
+        # Update last login
+        cursor.execute(
+            "UPDATE users SET last_login = ? WHERE username = ?",
+            (datetime.now().isoformat(), user.username)
+        )
+        conn.commit()
+        conn.close()
+        
+        # Initialize user database
+        init_user_db(user.username)
+        
+        token = secrets.token_hex(32)
+        return {
+            "success": True,
+            "token": token,
+            "username": user.username,
+            "is_admin": result['is_admin']
+        }
+    
+    conn.close()
+    raise HTTPException(status_code=401, detail="Invalid credentials")
+
+@app.post("/api/auth/register")
+async def register(user: UserRegister):
+    conn = get_db()
+    cursor = conn.cursor()
+    
+    # Check if user exists
+    cursor.execute("SELECT * FROM users WHERE username = ?", (user.username,))
+    if cursor.fetchone():
+        conn.close()
+        raise HTTPException(status_code=400, detail="Username already exists")
+    
+    # Create user
+    password_hash = hash_password(user.password)
+    cursor.execute(
+        "INSERT INTO users (username, password_hash) VALUES (?, ?)",
+        (user.username, password_hash)
+    )
+    conn.commit()
+    conn.close()
+    
+    # Initialize user database
+    init_user_db(user.username)
+    
+    return {"success": True, "message": "Registration successful"}
+
+# ==================== Contacts APIs ====================
+@app.get("/api/contacts")
+async def get_contacts(username: str, group: str = "all", search: str = ""):
+    conn = get_user_db(username)
+    cursor = conn.cursor()
+    
+    query = "SELECT * FROM contacts WHERE 1=1"
+    params = []
+    
+    if group and group != "all":
+        query += " AND group_name = ?"
+        params.append(group)
+    
+    if search:
+        query += " AND name LIKE ?"
+        params.append(f"%{search}%")
+    
+    query += " ORDER BY next_contact ASC"
+    cursor.execute(query, params)
+    contacts = [dict(row) for row in cursor.fetchall()]
+    conn.close()
+    
+    return {"contacts": contacts}
+
+@app.post("/api/contacts")
+async def create_contact(username: str, contact: Contact):
+    conn = get_user_db(username)
+    cursor = conn.cursor()
+    cursor.execute(
+        "INSERT INTO contacts (name, relation, last_contact, next_contact, chat_history, notes, group_name) VALUES (?, ?, ?, ?, ?, ?, ?)",
+        (contact.name, contact.relation, contact.last_contact, contact.next_contact, contact.chat_history, contact.notes, contact.group_name)
+    )
+    conn.commit()
+    contact_id = cursor.lastrowid
+    conn.close()
+    
+    return {"success": True, "id": contact_id}
+
+@app.put("/api/contacts/{contact_id}")
+async def update_contact(contact_id: int, username: str, contact: ContactUpdate):
+    conn = get_user_db(username)
+    cursor = conn.cursor()
+    
+    updates = []
+    params = []
+    for field, value in contact.dict(exclude_unset=True).items():
+        if value is not None:
+            updates.append(f"{field} = ?")
+            params.append(value)
+    
+    if updates:
+        params.append(contact_id)
+        cursor.execute(f"UPDATE contacts SET {', '.join(updates)} WHERE id = ?", params)
+        conn.commit()
+    
+    conn.close()
+    return {"success": True}
+
+@app.delete("/api/contacts/{contact_id}")
+async def delete_contact(contact_id: int, username: str):
+    conn = get_user_db(username)
+    cursor = conn.cursor()
+    cursor.execute("DELETE FROM contacts WHERE id = ?", (contact_id,))
+    conn.commit()
+    conn.close()
+    
+    return {"success": True}
+
+@app.get("/api/contacts/groups")
+async def get_contact_groups(username: str):
+    conn = get_user_db(username)
+    cursor = conn.cursor()
+    cursor.execute("SELECT DISTINCT group_name FROM contacts WHERE group_name != ''")
+    groups = [row['group_name'] for row in cursor.fetchall()]
+    conn.close()
+    
+    return {"groups": groups}
+
+# ==================== Schedule APIs ====================
+@app.get("/api/schedule")
+async def get_schedule(username: str, days: int = 0, status: str = ""):
+    conn = get_user_db(username)
+    cursor = conn.cursor()
+    
+    today = datetime.now().date()
+    
+    query = "SELECT rowid as id, * FROM schedule WHERE 1=1"
+    params = []
+    
+    if days > 0:
+        end_date = today + timedelta(days=days)
+        query += " AND date >= ? AND date <= ?"
+        params.extend([today.isoformat(), end_date.isoformat()])
+    
+    if status:
+        query += " AND status = ?"
+        params.append(status)
+    
+    query += " ORDER BY date ASC, priority DESC"
+    cursor.execute(query, params)
+    schedules = [dict(row) for row in cursor.fetchall()]
+    conn.close()
+    
+    return {"schedules": schedules}
+
+@app.get("/api/schedule/today")
+async def get_today_schedule(username: str):
+    conn = get_user_db(username)
+    cursor = conn.cursor()
+    today = datetime.now().date().isoformat()
+    
+    cursor.execute(
+        "SELECT rowid as id, * FROM schedule WHERE date = ? ORDER BY priority DESC",
+        (today,)
+    )
+    schedules = [dict(row) for row in cursor.fetchall()]
+    conn.close()
+    
+    return {"schedules": schedules}
+
+@app.post("/api/schedule")
+async def create_schedule(username: str, schedule: Schedule):
+    conn = get_user_db(username)
+    cursor = conn.cursor()
+    cursor.execute(
+        "INSERT INTO schedule (date, content, priority, status, repeat_type) VALUES (?, ?, ?, ?, ?)",
+        (schedule.date, schedule.content, schedule.priority, schedule.status, schedule.repeat_type)
+    )
+    conn.commit()
+    schedule_id = cursor.lastrowid
+    conn.close()
+    
+    return {"success": True, "id": schedule_id}
+
+@app.put("/api/schedule/{schedule_id}")
+async def update_schedule(schedule_id: int, username: str, schedule: ScheduleUpdate):
+    conn = get_user_db(username)
+    cursor = conn.cursor()
+    
+    updates = []
+    params = []
+    for field, value in schedule.dict(exclude_unset=True).items():
+        if value is not None:
+            updates.append(f"{field} = ?")
+            params.append(value)
+    
+    if updates:
+        params.append(schedule_id)
+        cursor.execute(f"UPDATE schedule SET {', '.join(updates)} WHERE id = ?", params)
+        conn.commit()
+    
+    conn.close()
+    return {"success": True}
+
+@app.delete("/api/schedule/{schedule_id}")
+async def delete_schedule(schedule_id: int, username: str):
+    conn = get_user_db(username)
+    cursor = conn.cursor()
+    cursor.execute("DELETE FROM schedule WHERE rowid = ?", (schedule_id,))
+    conn.commit()
+    conn.close()
+    
+    return {"success": True}
+
+@app.post("/api/schedule/{schedule_id}/complete")
+async def complete_schedule(schedule_id: int, username: str, next_contact_date: str = ""):
+    conn = get_user_db(username)
+    cursor = conn.cursor()
+    
+    # Get the task
+    cursor.execute("SELECT rowid as id, * FROM schedule WHERE rowid = ?", (schedule_id,))
+    task = cursor.fetchone()
+    
+    if not task:
+        conn.close()
+        raise HTTPException(status_code=404, detail="Task not found")
+    
+    # Update status to Done
+    cursor.execute("UPDATE schedule SET status = 'Done' WHERE id = ?", (schedule_id,))
+    
+    # Handle repeat tasks
+    if task['repeat_type'] != 'none':
+        next_date = None
+        current_date = datetime.strptime(task['date'], '%Y-%m-%d').date()
+        
+        if task['repeat_type'] == 'daily':
+            next_date = current_date + timedelta(days=1)
+        elif task['repeat_type'] == 'weekly':
+            next_date = current_date + timedelta(weeks=1)
+        elif task['repeat_type'] == 'monthly':
+            next_date = current_date + timedelta(days=30)
+        elif task['repeat_type'] == 'yearly':
+            next_date = current_date + timedelta(days=365)
+        
+        if next_date:
+            cursor.execute(
+                "INSERT INTO schedule (date, task, priority, status, repeat_type) VALUES (?, ?, ?, 'Pending', ?)",
+                (next_date.isoformat(), task['task'], task['priority'], task['repeat_type'])
+            )
+    
+    conn.commit()
+    conn.close()
+    
+    return {"success": True}
+
+# ==================== Chat API ====================
+@app.post("/api/chat")
+async def chat(username: str, message: ChatMessage):
+    db_path = get_user_db_path(username)
+    
+    try:
+        chat_service = MultiAgentChatService(db_path)
+        response = chat_service.process_message(message.message)
+        return {"success": True, "response": response}
+    except Exception as e:
+        return {"success": False, "error": str(e)}
+
+# ==================== Stats APIs (Admin) ====================
+@app.get("/api/admin/stats")
+async def get_admin_stats(username: str):
+    conn = get_db()
+    cursor = conn.cursor()
+    
+    # Check if admin
+    cursor.execute("SELECT is_admin FROM users WHERE username = ?", (username,))
+    user = cursor.fetchone()
+    if not user or not user['is_admin']:
+        conn.close()
+        raise HTTPException(status_code=403, detail="Admin access required")
+    
+    # Get stats
+    cursor.execute("SELECT COUNT(*) as total FROM users")
+    total_users = cursor.fetchone()['total']
+    
+    today = datetime.now().date().isoformat()
+    cursor.execute("SELECT COUNT(*) as dau FROM users WHERE last_login LIKE ?", (f"{today}%",))
+    dau = cursor.fetchone()['dau']
+    
+    month_start = datetime.now().replace(day=1).date().isoformat()
+    cursor.execute("SELECT COUNT(*) as mau FROM users WHERE last_login >= ?", (month_start,))
+    mau = cursor.fetchone()['mau']
+    
+    conn.close()
+    
+    return {
+        "total_users": total_users,
+        "dau": dau,
+        "mau": mau
+    }
+
+@app.get("/api/admin/users")
+async def get_admin_users(username: str):
+    conn = get_db()
+    cursor = conn.cursor()
+    
+    # Check if admin
+    cursor.execute("SELECT is_admin FROM users WHERE username = ?", (username,))
+    user = cursor.fetchone()
+    if not user or not user['is_admin']:
+        conn.close()
+        raise HTTPException(status_code=403, detail="Admin access required")
+    
+    cursor.execute("SELECT id, username, is_admin, created_at, last_login FROM users")
+    users = [dict(row) for row in cursor.fetchall()]
+    conn.close()
+    
+    return {"users": users}
+
+# ==================== Export APIs ====================
+@app.get("/api/export/contacts")
+async def export_contacts(username: str):
+    conn = get_user_db(username)
+    cursor = conn.cursor()
+    cursor.execute("SELECT * FROM contacts")
+    contacts = [dict(row) for row in cursor.fetchall()]
+    conn.close()
+    
+    return {"contacts": contacts}
+
+@app.get("/api/export/schedule")
+async def export_schedule(username: str):
+    conn = get_user_db(username)
+    cursor = conn.cursor()
+    cursor.execute("SELECT rowid as id, * FROM schedule")
+    schedules = [dict(row) for row in cursor.fetchall()]
+    conn.close()
+    
+    return {"schedules": schedules}
+
+# ==================== Import APIs ====================
+@app.post("/api/import/contacts")
+async def import_contacts(username: str, contacts: List[Contact]):
+    conn = get_user_db(username)
+    cursor = conn.cursor()
+    
+    for contact in contacts:
+        cursor.execute(
+            "INSERT INTO contacts (name, relation, last_contact, next_contact, chat_history, notes, group_name) VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (contact.name, contact.relation, contact.last_contact, contact.next_contact, contact.chat_history, contact.notes, contact.group_name)
+        )
+    
+    conn.commit()
+    conn.close()
+    
+    return {"success": True, "imported": len(contacts)}
+
+# ==================== Health Check ====================
+@app.get("/api/health")
+async def health_check():
+    return {"status": "healthy", "version": "2.0-react"}
+
+# ==================== Serve React Frontend ====================
+FRONTEND_DIR = "/root/relationship_master_react_version/frontend/dist"
+
+@app.get("/")
+async def serve_root():
+    return FileResponse(os.path.join(FRONTEND_DIR, "index.html"))
+
+@app.get("/{path:path}")
+async def serve_static(path: str):
+    file_path = os.path.join(FRONTEND_DIR, path)
+    if os.path.exists(file_path) and os.path.isfile(file_path):
+        return FileResponse(file_path)
+    return FileResponse(os.path.join(FRONTEND_DIR, "index.html"))
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run(app, host="0.0.0.0", port=8510)
