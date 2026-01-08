@@ -688,12 +688,50 @@ function ChatPanel({ user, darkMode, fontSize }: { user: User; darkMode: boolean
   );
 }
 
+// ==================== History Modal ====================
+function HistoryModal({ contact, darkMode, fontSize, onClose }: { contact: Contact; darkMode: boolean; fontSize: FontSize; onClose: () => void }) {
+  const fs = fontSizeClasses[fontSize];
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+      <div className="relative w-full max-w-2xl bg-gray-900 border border-gray-800 rounded-3xl p-8 shadow-2xl">
+        <button onClick={onClose} className="absolute top-6 right-6 text-gray-400 hover:text-white text-2xl">✕</button>
+        <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-indigo-400 to-purple-400 bg-clip-text text-transparent">
+          📖 {contact.name} 的历史聊天记录
+        </h2>
+        <div className="space-y-6 text-gray-300 overflow-y-auto max-h-[60vh] pr-4">
+          {/* Chat History Section */}
+          <section>
+            <h3 className="text-xl font-bold text-white mb-4">聊天记录 / 互动日志</h3>
+            <div className={`p-4 rounded-xl ${darkMode ? 'bg-gray-800' : 'bg-gray-100'}`}>
+              <p className="whitespace-pre-wrap">{contact.chat_history || '暂无聊天记录'}</p>
+            </div>
+          </section>
+          
+          {/* Notes Section */}
+          <section>
+            <h3 className="text-xl font-bold text-white mb-4">备注 / 行动计划</h3>
+            <div className={`p-4 rounded-xl ${darkMode ? 'bg-gray-800' : 'bg-gray-100'}`}>
+              <p className="whitespace-pre-wrap">{contact.notes || '暂无备注'}</p>
+            </div>
+          </section>
+        </div>
+        <button onClick={onClose} className="w-full mt-8 py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold transition-all">
+          关闭
+        </button>
+      </div>
+    </div>
+  );
+}
+
 // ==================== Contacts Panel ====================
 function ContactsPanel({ user, darkMode, fontSize }: { user: User; darkMode: boolean; fontSize: FontSize }) {
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
   const [editingContact, setEditingContact] = useState<Contact | null>(null);
+  const [showHistoryModal, setShowHistoryModal] = useState(false);
+  const [selectedContact, setSelectedContact] = useState<Contact | null>(null);
   const [search, setSearch] = useState('');
   const [selectedGroup, setSelectedGroup] = useState('all');
   const fs = fontSizeClasses[fontSize];
@@ -744,13 +782,19 @@ function ContactsPanel({ user, darkMode, fontSize }: { user: User; darkMode: boo
   };
 
   const handleDelete = async (id: number) => {
-    if (!confirm('Are you sure you want to delete this contact?')) return;
+    if (!confirm('确定要删除此联系人吗？')) return;
     try {
       await api(`/api/contacts/${id}?username=${user.username}`, { method: 'DELETE' });
       fetchContacts();
     } catch (err) {
       console.error(err);
     }
+  };
+
+  const handleShowHistory = (contact: Contact, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setSelectedContact(contact);
+    setShowHistoryModal(true);
   };
 
   return (
@@ -819,12 +863,22 @@ function ContactsPanel({ user, darkMode, fontSize }: { user: User; darkMode: boo
                       <p className={`${fs.base} ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>{contact.relation || '未分组'}</p>
                     </div>
                   </div>
-                  <button
-                    onClick={(e) => { e.stopPropagation(); handleDelete(contact.id!); }}
-                    className="p-2 rounded-lg hover:bg-red-500/20 text-red-400 transition-all"
-                  >
-                    🗑️
-                  </button>
+                  <div className="flex gap-1">
+                    <button
+                      onClick={(e) => handleShowHistory(contact, e)}
+                      className={`p-2 rounded-lg transition-all ${darkMode ? 'bg-gray-800/50 hover:bg-gray-700/50' : 'bg-white/50 hover:bg-white/80'} backdrop-blur-sm`}
+                      title="历史记录"
+                    >
+                      历史记录
+                    </button>
+                    <button
+                      onClick={(e) => { e.stopPropagation(); handleDelete(contact.id!); }}
+                      className="p-2 rounded-lg hover:bg-red-500/20 text-red-400 transition-all"
+                      title="删除"
+                    >
+                      🗑️
+                    </button>
+                  </div>
                 </div>
                 <div className={`${fs.base} space-y-1 ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
                   {contact.last_contact && <p>上次联系: {contact.last_contact}</p>}
@@ -836,7 +890,7 @@ function ContactsPanel({ user, darkMode, fontSize }: { user: User; darkMode: boo
         )}
       </div>
 
-      {/* Modal */}
+      {/* Contact Modal */}
       {showModal && (
         <ContactModal
           contact={editingContact}
@@ -844,6 +898,16 @@ function ContactsPanel({ user, darkMode, fontSize }: { user: User; darkMode: boo
           fontSize={fontSize}
           onSave={handleSave}
           onClose={() => { setShowModal(false); setEditingContact(null); }}
+        />
+      )}
+
+      {/* History Modal */}
+      {showHistoryModal && selectedContact && (
+        <HistoryModal
+          contact={selectedContact}
+          darkMode={darkMode}
+          fontSize={fontSize}
+          onClose={() => { setShowHistoryModal(false); setSelectedContact(null); }}
         />
       )}
     </div>
@@ -860,7 +924,7 @@ function ContactModal({ contact, darkMode, fontSize, onSave, onClose }: { contac
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 overflow-y-auto">
       <div className={`w-full max-w-lg rounded-2xl p-4 sm:p-6 my-4 ${darkMode ? 'bg-gray-900' : 'bg-white'} max-h-[90vh] overflow-y-auto`}>
-        <h2 className={`${fs.lg} font-bold mb-4`}>{contact ? 'Edit Contact' : 'Add Contact'}</h2>
+        <h2 className={`${fs.lg} font-bold mb-4`}>{contact ? '编辑联系人' : '添加联系人'}</h2>
         <div className="space-y-3 sm:space-y-4">
           {/* Name */}
           <div>
@@ -915,34 +979,6 @@ function ContactModal({ contact, darkMode, fontSize, onSave, onClose }: { contac
                 className={`w-full px-3 py-2 sm:px-4 sm:py-3 rounded-xl border ${fs.sm} ${darkMode ? 'bg-gray-800 border-gray-700 text-white' : 'bg-gray-50 border-gray-200'}`}
               />
             </div>
-          </div>
-
-          {/* Chat History */}
-          <div>
-            <label className={`block ${fs.base} font-medium mb-1 ${darkMode ? 'text-gray-400' : 'text-gray-600'}`}>
-              聊天记录 / 互动日志
-            </label>
-            <textarea
-              value={form.chat_history}
-              onChange={(e) => setForm({ ...form, chat_history: e.target.value })}
-              placeholder="记录您的互动、对话、会议笔记..."
-              rows={3}
-              className={`w-full px-3 py-2 sm:px-4 sm:py-3 rounded-xl border ${fs.sm} ${darkMode ? 'bg-gray-800 border-gray-700 text-white' : 'bg-gray-50 border-gray-200'}`}
-            />
-          </div>
-
-          {/* Notes */}
-          <div>
-            <label className={`block ${fs.base} font-medium mb-1 ${darkMode ? 'text-gray-400' : 'text-gray-600'}`}>
-              备注 / 行动计划
-            </label>
-            <textarea
-              value={form.notes}
-              onChange={(e) => setForm({ ...form, notes: e.target.value })}
-              placeholder="附加备注、下一步行动计划、提醒..."
-              rows={2}
-              className={`w-full px-3 py-2 sm:px-4 sm:py-3 rounded-xl border ${fs.sm} ${darkMode ? 'bg-gray-800 border-gray-700 text-white' : 'bg-gray-50 border-gray-200'}`}
-            />
           </div>
         </div>
 
