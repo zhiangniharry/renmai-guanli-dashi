@@ -1,0 +1,44 @@
+INFO:     Started server process [152234]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8515 (Press CTRL+C to quit)
+INFO:     137.220.242.113:49554 - "OPTIONS /api/auth/login HTTP/1.1" 200 OK
+INFO:     137.220.242.113:49558 - "POST /api/auth/login HTTP/1.1" 200 OK
+INFO:     137.220.242.113:49568 - "OPTIONS /api/chat/history?username=zhiangni@163.com HTTP/1.1" 200 OK
+INFO:     137.220.242.113:49572 - "GET /api/chat/history?username=zhiangni@163.com HTTP/1.1" 200 OK
+INFO:     137.220.242.113:49586 - "OPTIONS /api/contacts?username=zhiangni@163.com HTTP/1.1" 200 OK
+INFO:     137.220.242.113:49596 - "GET /api/contacts?username=zhiangni@163.com HTTP/1.1" 200 OK
+INFO:     137.220.242.113:59530 - "OPTIONS /api/schedule?username=zhiangni@163.com&days=365 HTTP/1.1" 200 OK
+INFO:     137.220.242.113:59538 - "GET /api/contacts?username=zhiangni@163.com HTTP/1.1" 200 OK
+INFO:     137.220.242.113:59544 - "GET /api/schedule?username=zhiangni@163.com&days=365 HTTP/1.1" 200 OK
+INFO:     137.220.242.113:59560 - "GET /api/chat/history?username=zhiangni@163.com HTTP/1.1" 200 OK
+INFO:     220.196.160.75:21574 - "GET /api/chat/history?username=zhiangni@163.com HTTP/1.1" 200 OK
+INFO:     220.196.160.146:50418 - "GET / HTTP/1.1" 200 OK
+INFO:     159.75.198.59:59184 - "GET /assets/index-LIgGauhO.js HTTP/1.1" 200 OK
+INFO:     180.101.245.247:56546 - "GET / HTTP/1.1" 200 OK
+INFO:     180.101.245.247:56546 - "GET /assets/index-LIgGauhO.js HTTP/1.1" 200 OK
+INFO:     180.101.245.247:56564 - "GET /assets/index-Cg1ePMN2.css HTTP/1.1" 200 OK
+INFO:     220.196.160.45:55964 - "GET /api/schedule?username=zhiangni@163.com&days=365 HTTP/1.1" 200 OK
+INFO:     220.196.160.75:39882 - "GET /api/contacts?username=zhiangni@163.com HTTP/1.1" 200 OK
+INFO:     137.220.242.113:45992 - "OPTIONS /api/contacts?username=zhiangni@163.com HTTP/1.1" 200 OK
+INFO:     137.220.242.113:45994 - "GET /api/contacts?username=zhiangni@163.com HTTP/1.1" 200 OK
+INFO:     137.220.242.113:46000 - "OPTIONS /api/chat/history?username=zhiangni@163.com HTTP/1.1" 200 OK
+INFO:     137.220.242.113:46002 - "GET /api/chat/history?username=zhiangni@163.com HTTP/1.1" 200 OK
+INFO:     137.220.242.113:58748 - "OPTIONS /api/auth/login HTTP/1.1" 200 OK
+INFO:     137.220.242.113:58756 - "POST /api/auth/login HTTP/1.1" 200 OK
+INFO:     137.220.242.113:58756 - "OPTIONS /api/contacts?username=zhiangni@163.com HTTP/1.1" 200 OK
+INFO:     137.220.242.113:58748 - "GET /api/contacts?username=zhiangni@163.com HTTP/1.1" 200 OK
+INFO:     137.220.242.113:58748 - "OPTIONS /api/chat/history?username=zhiangni@163.com HTTP/1.1" 200 OK
+INFO:     137.220.242.113:58756 - "GET /api/chat/history?username=zhiangni@163.com HTTP/1.1" 200 OK
+INFO:     137.220.242.113:58756 - "GET /api/contacts?username=zhiangni@163.com HTTP/1.1" 200 OK
+INFO:     137.220.242.113:58756 - "GET /api/chat/history?username=zhiangni@163.com HTTP/1.1" 200 OK
+INFO:     137.220.242.113:57576 - "GET /api/chat/history?username=zhiangni@163.com HTTP/1.1" 200 OK
+INFO:     137.220.242.113:59230 - "OPTIONS /api/contacts?username=zhiangni@163.com HTTP/1.1" 200 OK
+INFO:     137.220.242.113:59240 - "GET /api/contacts?username=zhiangni@163.com HTTP/1.1" 200 OK
+INFO:     137.220.242.113:59246 - "OPTIONS /api/chat/history?username=zhiangni@163.com HTTP/1.1" 200 OK
+INFO:     137.220.242.113:59258 - "GET /api/chat/history?username=zhiangni@163.com HTTP/1.1" 200 OK
+INFO:     137.220.242.113:44442 - "GET /api/contacts?username=zhiangni@163.com HTTP/1.1" 200 OK
+INFO:     137.220.242.113:56530 - "OPTIONS /api/schedule?username=zhiangni@163.com&days=365 HTTP/1.1" 200 OK
+INFO:     137.220.242.113:56542 - "GET /api/contacts?username=zhiangni@163.com HTTP/1.1" 200 OK
+INFO:     137.220.242.113:56556 - "GET /api/schedule?username=zhiangni@163.com&days=365 HTTP/1.1" 200 OK
+INFO:     137.220.242.113:56570 - "GET /api/contacts?username=zhiangni@163.com HTTP/1.1" 200 OK

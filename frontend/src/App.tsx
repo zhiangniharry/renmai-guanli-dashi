@@ -40,7 +40,7 @@ const fontSizeClasses: Record<FontSize, { base: string; sm: string; lg: string; 
 };
 
 // ==================== API Helper ====================
-const API_BASE = '';
+const API_BASE = "http://49.235.104.253:8515";
 
 async function api(endpoint: string, options: RequestInit = {}) {
   const response = await fetch(`${API_BASE}${endpoint}`, {
@@ -441,12 +441,13 @@ function AuthPage({ onLogin, darkMode, setDarkMode, fontSize, onBack, onHome }: 
 
 // ==================== Dashboard ====================
 function Dashboard({ user, onLogout, onHome, darkMode, setDarkMode, fontSize, setFontSize }: { user: User; onLogout: () => void; onHome: () => void; darkMode: boolean; setDarkMode: (v: boolean) => void; fontSize: FontSize; setFontSize: (v: FontSize) => void }) {
-  const [activeTab, setActiveTab] = useState<'chat' | 'contacts' | 'schedule' | 'admin'>('chat');
+  const [activeTab, setActiveTab] = useState<'contacts' | 'schedule' | 'admin'>('contacts');
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [chatOpen, setChatOpen] = useState(false);
+  const [chatMinimized, setChatMinimized] = useState(false);
   const fs = fontSizeClasses[fontSize];
 
   const tabs = [
-    { id: 'chat', label: 'AI 对话', icon: '💬' },
     { id: 'contacts', label: '联系人', icon: '👥' },
     { id: 'schedule', label: '日程', icon: '📅' },
     ...(user.is_admin ? [{ id: 'admin', label: '管理', icon: '⚙️' }] : []),
@@ -554,12 +555,250 @@ function Dashboard({ user, onLogout, onHome, darkMode, setDarkMode, fontSize, se
 
         {/* Content */}
         <div className="flex-1 overflow-auto p-6">
-          {activeTab === 'chat' && <ChatPanel user={user} darkMode={darkMode} fontSize={fontSize} />}
           {activeTab === 'contacts' && <ContactsPanel user={user} darkMode={darkMode} fontSize={fontSize} />}
           {activeTab === 'schedule' && <SchedulePanel user={user} darkMode={darkMode} fontSize={fontSize} />}
           {activeTab === 'admin' && user.is_admin && <AdminPanel user={user} darkMode={darkMode} fontSize={fontSize} />}
         </div>
       </main>
+
+      {/* Floating Chat Button */}
+      <button
+        onClick={() => setChatOpen(true)}
+        className={`fixed bottom-6 right-6 z-40 w-14 h-14 rounded-full flex items-center justify-center shadow-2xl transition-all duration-300 hover:scale-110 ${darkMode ? 'bg-gradient-to-br from-indigo-500 to-purple-600' : 'bg-gradient-to-br from-indigo-400 to-purple-500'}`}
+      >
+        <span className="text-2xl">💬</span>
+      </button>
+
+      {/* Chat Dialog */}
+      {chatOpen && (
+        <ChatDialog
+          user={user}
+          darkMode={darkMode}
+          fontSize={fontSize}
+          minimized={chatMinimized}
+          onMinimize={() => setChatMinimized(!chatMinimized)}
+          onClose={() => setChatOpen(false)}
+        />
+      )}
+    </div>
+  );
+}
+
+// ==================== Chat Dialog ====================
+function ChatDialog({ user, darkMode, fontSize, minimized, onMinimize, onClose }: { user: User; darkMode: boolean; fontSize: FontSize; minimized: boolean; onMinimize: () => void; onClose: () => void }) {
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [input, setInput] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [historyLoaded, setHistoryLoaded] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false); // 新增：全屏状态
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const fs = fontSizeClasses[fontSize];
+
+  const scrollToBottom = () => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  // 加载聊天历史记录
+  useEffect(() => {
+    const loadHistory = async () => {
+      try {
+        const data = await api(`/api/chat/history?username=${user.username}`);
+        if (data.success && data.messages) {
+          setMessages(data.messages);
+        }
+      } catch (err) {
+        console.error('Failed to load chat history:', err);
+      } finally {
+        setHistoryLoaded(true);
+      }
+    };
+    loadHistory();
+  }, [user.username]);
+
+  useEffect(() => {
+    scrollToBottom();
+  }, [messages]);
+
+  // 清空聊天记录
+  const clearHistory = async () => {
+    if (!confirm('确定要清空所有聊天记录吗？')) return;
+    try {
+      await api(`/api/chat/history?username=${user.username}`, { method: 'DELETE' });
+      setMessages([]);
+    } catch (err) {
+      console.error('Failed to clear history:', err);
+    }
+  };
+
+  // 切换全屏函数
+  const toggleFullscreen = () => {
+    setIsFullscreen(!isFullscreen);
+  };
+
+  const sendMessage = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!input.trim() || loading) return;
+
+    const userMessage = input.trim();
+    setInput('');
+    setMessages(prev => [...prev, { role: 'user', content: userMessage }]);
+    setLoading(true);
+
+    try {
+      const data = await api(`/api/chat?username=${user.username}`, {
+        method: 'POST',
+        body: JSON.stringify({ message: userMessage }),
+      });
+      setMessages(prev => [...prev, { role: 'assistant', content: data.response }]);
+    } catch (err: any) {
+      setMessages(prev => [...prev, { role: 'assistant', content: `Error: ${err.message}` }]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const suggestions = [
+    "显示今天的任务",
+    "这周应该联系谁？",
+    "明天下午3点添加与张三的会议",
+    "更新李四的联系状态",
+  ];
+
+  if (minimized) {
+    return (
+      <div className="fixed bottom-24 right-6 z-50 w-80 rounded-2xl shadow-2xl overflow-hidden transition-all duration-300">
+        <div className={`flex items-center justify-between p-4 ${darkMode ? 'bg-gray-800' : 'bg-white'} border-b ${darkMode ? 'border-gray-700' : 'border-gray-200'}`}>
+          <div className="flex items-center gap-2">
+            <span className="text-xl">💬</span>
+            <span className={`font-medium ${fs.sm}`}>AI 助手</span>
+          </div>
+          <div className="flex gap-2">
+            <button
+              onClick={onMinimize}
+              className="p-1.5 rounded-lg hover:bg-gray-700"
+            >
+              ⬆️
+            </button>
+            <button
+              onClick={onClose}
+              className="p-1.5 rounded-lg hover:bg-red-500/20 text-red-400"
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className={`fixed ${isFullscreen ? 'inset-0 z-[100]' : 'bottom-24 right-6 z-50 w-80 sm:w-96'} rounded-2xl shadow-2xl overflow-hidden transition-all duration-300`}>
+      {/* Header */}
+      <div className={`flex items-center justify-between p-4 ${darkMode ? 'bg-gray-800' : 'bg-white'} border-b ${darkMode ? 'border-gray-700' : 'border-gray-200'}`}>
+        <div className="flex items-center gap-2">
+          <span className="text-xl">💬</span>
+          <span className={`font-medium ${fs.sm}`}>AI 助手</span>
+        </div>
+        <div className="flex gap-2">
+          <button
+            onClick={clearHistory}
+            className={`p-1.5 rounded-lg ${fs.base} ${darkMode ? 'hover:bg-gray-700' : 'hover:bg-gray-100'}`}
+            title="清空记录"
+          >
+            🗑️
+          </button>
+          {/* 新增：全屏按钮 */}
+          <button
+            onClick={toggleFullscreen}
+            className={`p-1.5 rounded-lg ${fs.base} ${darkMode ? 'hover:bg-gray-700' : 'hover:bg-gray-100'}`}
+            title={isFullscreen ? "退出全屏" : "全屏"}
+          >
+            {isFullscreen ? '⤢' : '⛶'}
+          </button>
+          <button
+            onClick={onMinimize}
+            className={`p-1.5 rounded-lg ${fs.base} ${darkMode ? 'hover:bg-gray-700' : 'hover:bg-gray-100'}`}
+            title="最小化"
+          >
+            ⬇️
+          </button>
+          <button
+            onClick={onClose}
+            className="p-1.5 rounded-lg hover:bg-red-500/20 text-red-400"
+            title="关闭"
+          >
+            ✕
+          </button>
+        </div>
+      </div>
+
+      {/* Messages */}
+      <div className={`${isFullscreen ? 'h-[calc(100vh-8rem)]' : 'h-96'} overflow-auto p-4 ${darkMode ? 'bg-gray-900' : 'bg-gray-50'}`}>
+        {messages.length === 0 ? (
+          <div className="h-full flex flex-col items-center justify-center text-center">
+            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center mb-3">
+              <span className="text-2xl">🤖</span>
+            </div>
+            <h2 className={`${fs.sm} font-semibold mb-2`}>今天需要什么帮助？</h2>
+            <p className={`${fs.base} ${darkMode ? 'text-gray-400' : 'text-gray-500'} mb-4`}>
+              试试以下建议：
+            </p>
+            <div className="flex flex-wrap gap-2 justify-center">
+              {suggestions.map((s, i) => (
+                <button
+                  key={i}
+                  onClick={() => setInput(s)}
+                  className={`px-3 py-1.5 rounded-lg border transition-all hover:scale-105 ${fs.base} ${darkMode ? 'border-gray-700 hover:border-indigo-500' : 'border-gray-200 hover:border-indigo-500'}`}
+                >
+                  {s}
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {messages.map((msg, i) => (
+              <div key={i} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                <div className={`max-w-[85%] px-3 py-2 rounded-2xl ${fs.base} ${msg.role === 'user' ? 'bg-gradient-to-r from-indigo-500 to-purple-500 text-white' : darkMode ? 'bg-gray-800' : 'bg-gray-100'}`}>
+                  <p className="whitespace-pre-wrap">{msg.content}</p>
+                </div>
+              </div>
+            ))}
+            {loading && (
+              <div className="flex justify-start">
+                <div className={`px-3 py-2 rounded-2xl ${darkMode ? 'bg-gray-800' : 'bg-gray-100'}`}>
+                  <div className="flex gap-1">
+                    <div className="w-2 h-2 rounded-full bg-indigo-500 animate-bounce" style={{ animationDelay: '0ms' }} />
+                    <div className="w-2 h-2 rounded-full bg-indigo-500 animate-bounce" style={{ animationDelay: '150ms' }} />
+                    <div className="w-2 h-2 rounded-full bg-indigo-500 animate-bounce" style={{ animationDelay: '300ms' }} />
+                  </div>
+                </div>
+              </div>
+            )}
+            <div ref={messagesEndRef} />
+          </div>
+        )}
+      </div>
+
+      {/* Input */}
+      <form onSubmit={sendMessage} className={`p-4 ${darkMode ? 'bg-gray-800' : 'bg-white'} border-t ${darkMode ? 'border-gray-700' : 'border-gray-200'}`}>
+        <div className="flex gap-2">
+          <input
+            type="text"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            placeholder="输入消息..."
+            className={`flex-1 px-3 py-2 rounded-lg border transition-all focus:ring-2 focus:ring-indigo-500 ${fs.base} ${darkMode ? 'bg-gray-900 border-gray-700 text-white' : 'bg-white border-gray-200'}`}
+          />
+          <button
+            type="submit"
+            disabled={loading || !input.trim()}
+            className={`px-4 py-2 rounded-lg font-medium bg-gradient-to-r from-indigo-500 to-purple-500 text-white disabled:opacity-50 transition-all ${fs.base}`}
+          >
+            发送
+          </button>
+        </div>
+      </form>
     </div>
   );
 }
@@ -569,6 +808,7 @@ function ChatPanel({ user, darkMode, fontSize }: { user: User; darkMode: boolean
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
+  const [historyLoaded, setHistoryLoaded] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const fs = fontSizeClasses[fontSize];
 
@@ -576,9 +816,37 @@ function ChatPanel({ user, darkMode, fontSize }: { user: User; darkMode: boolean
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
 
+  // 加载聊天历史记录
+  useEffect(() => {
+    const loadHistory = async () => {
+      try {
+        const data = await api(`/api/chat/history?username=${user.username}`);
+        if (data.success && data.messages) {
+          setMessages(data.messages);
+        }
+      } catch (err) {
+        console.error('Failed to load chat history:', err);
+      } finally {
+        setHistoryLoaded(true);
+      }
+    };
+    loadHistory();
+  }, [user.username]);
+
   useEffect(() => {
     scrollToBottom();
   }, [messages]);
+
+  // 清空聊天记录
+  const clearHistory = async () => {
+    if (!confirm('确定要清空所有聊天记录吗？')) return;
+    try {
+      await api(`/api/chat/history?username=${user.username}`, { method: 'DELETE' });
+      setMessages([]);
+    } catch (err) {
+      console.error('Failed to clear history:', err);
+    }
+  };
 
   const sendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -612,11 +880,21 @@ function ChatPanel({ user, darkMode, fontSize }: { user: User; darkMode: boolean
   return (
     <div className="h-full flex flex-col">
       {/* Header */}
-      <div className="mb-6">
-        <h1 className={`${fs.xl} font-bold mb-1`}>AI 助手</h1>
-        <p className={`${fs.sm} ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
-          用自然语言管理您的人际关系
-        </p>
+      <div className="mb-6 flex justify-between items-start">
+        <div>
+          <h1 className={`${fs.xl} font-bold mb-1`}>AI 助手</h1>
+          <p className={`${fs.sm} ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+            用自然语言管理您的人际关系
+          </p>
+        </div>
+        {messages.length > 0 && (
+          <button
+            onClick={clearHistory}
+            className={`px-3 py-1.5 rounded-lg text-sm transition-all ${darkMode ? 'bg-gray-800 hover:bg-red-900/50 text-gray-400 hover:text-red-400' : 'bg-gray-100 hover:bg-red-100 text-gray-500 hover:text-red-500'}`}
+          >
+            🗑️ 清空记录
+          </button>
+        )}
       </div>
 
       {/* Messages */}

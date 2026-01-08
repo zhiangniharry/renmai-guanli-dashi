@@ -1,7 +1,7 @@
 """
 Relationship Master - FastAPI Backend
 All APIs in one file for easy maintenance
-Port: 8511
+Port: 8515
 """
 
 import os
@@ -574,13 +574,70 @@ async def complete_schedule_with_interaction(
     return {"success": True}
 
 # ==================== Chat API ====================
+def get_chat_history_path(username: str) -> str:
+    """获取用户聊天历史文件路径"""
+    user_dir = os.path.join(USER_DATA_PATH, username)
+    os.makedirs(user_dir, exist_ok=True)
+    return os.path.join(user_dir, "chat_history.json")
+
+def save_chat_message(username: str, role: str, content: str):
+    """保存单条聊天消息到历史记录"""
+    history_path = get_chat_history_path(username)
+    
+    messages = []
+    if os.path.exists(history_path):
+        try:
+            with open(history_path, "r", encoding="utf-8") as f:
+                messages = json.load(f)
+        except:
+            messages = []
+    
+    messages.append({"role": role, "content": content})
+    
+    with open(history_path, "w", encoding="utf-8") as f:
+        json.dump(messages, f, ensure_ascii=False, indent=2)
+
+@app.get("/api/chat/history")
+async def get_chat_history(username: str):
+    """获取用户的聊天历史记录"""
+    history_path = get_chat_history_path(username)
+    
+    if os.path.exists(history_path):
+        try:
+            with open(history_path, "r", encoding="utf-8") as f:
+                messages = json.load(f)
+            return {"success": True, "messages": messages}
+        except Exception as e:
+            return {"success": True, "messages": []}
+    
+    return {"success": True, "messages": []}
+
+@app.delete("/api/chat/history")
+async def clear_chat_history(username: str):
+    """清空用户的聊天历史记录"""
+    history_path = get_chat_history_path(username)
+    
+    try:
+        with open(history_path, "w", encoding="utf-8") as f:
+            json.dump([], f, ensure_ascii=False)
+        return {"success": True}
+    except Exception as e:
+        return {"success": False, "error": str(e)}
+
 @app.post("/api/chat")
 async def chat(username: str, message: ChatMessage):
     db_path = get_user_db_path(username)
     
     try:
+        # 保存用户消息
+        save_chat_message(username, "user", message.message)
+        
         chat_service = MultiAgentChatService(db_path)
         response = chat_service.process_message(message.message)
+        
+        # 保存 AI 回复
+        save_chat_message(username, "assistant", response)
+        
         return {"success": True, "response": response}
     except Exception as e:
         return {"success": False, "error": str(e)}
@@ -695,4 +752,4 @@ async def serve_static(path: str):
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=8511)
+    uvicorn.run(app, host="0.0.0.0", port=8515)
