@@ -41,21 +41,32 @@ const fontSizeClasses: Record<FontSize, { base: string; sm: string; lg: string; 
 };
 
 // ==================== API Helper ====================
-const API_BASE = '';
+const API_BASE = process.env.NODE_ENV === 'production' ? 'https://your-production-domain.com' : 'http://localhost:8511';
 
 async function api(endpoint: string, options: RequestInit = {}) {
-  const response = await fetch(`${API_BASE}${endpoint}`, {
-    ...options,
-    headers: {
-      'Content-Type': 'application/json',
-      ...options.headers,
-    },
-  });
-  if (!response.ok) {
-    const error = await response.json();
-    throw new Error(error.detail || 'API Error');
+  try {
+    const response = await fetch(`${API_BASE}${endpoint}`, {
+      ...options,
+      headers: {
+        'Content-Type': 'application/json',
+        ...options.headers,
+      },
+    });
+    if (!response.ok) {
+      let errorDetail = 'API Error';
+      try {
+        const error = await response.json();
+        errorDetail = error.detail || error.message || JSON.stringify(error);
+      } catch {
+        errorDetail = `HTTP ${response.status}: ${response.statusText}`;
+      }
+      throw new Error(errorDetail);
+    }
+    return response.json();
+  } catch (error) {
+    console.error('API call failed:', error);
+    throw error;
   }
-  return response.json();
 }
 
 // ==================== Main App ====================
@@ -785,8 +796,9 @@ function ContactsPanel({ user, darkMode, fontSize }: { user: User; darkMode: boo
       setShowModal(false);
       setEditingContact(null);
       fetchContacts();
-    } catch (err) {
-      console.error(err);
+    } catch (err: any) {
+      console.error('Failed to save contact:', err);
+      alert(`保存失败: ${err.message}`);
     }
   };
 
@@ -1002,6 +1014,20 @@ function ContactModal({ contact, darkMode, fontSize, onSave, onClose }: { contac
             </div>
           </div>
 
+          {/* Chat History */}
+          <div>
+            <label className={`block ${fs.base} font-medium mb-1 ${darkMode ? 'text-gray-400' : 'text-gray-600'}`}>
+              聊天记录
+            </label>
+            <textarea
+              value={form.chat_history}
+              onChange={(e) => setForm({ ...form, chat_history: e.target.value })}
+              placeholder="输入聊天记录..."
+              rows={3}
+              className={`w-full px-3 py-2 sm:px-4 sm:py-3 rounded-xl border ${fs.sm} ${darkMode ? 'bg-gray-800 border-gray-700 text-white' : 'bg-gray-50 border-gray-200'}`}
+            />
+          </div>
+
           {/* Notes */}
           <div>
             <label className={`block ${fs.base} font-medium mb-1 ${darkMode ? 'text-gray-400' : 'text-gray-600'}`}>
@@ -1087,12 +1113,14 @@ function SchedulePanel({ user, darkMode, fontSize }: { user: User; darkMode: boo
 
   // Helper function to check if a task is finished
   const isTaskFinished = (status: string): boolean => {
-    const finishedStatuses = ['Done', 'done', 'completed', 'Completed'];
-    return finishedStatuses.includes(status);
+    if (!status) return false;
+    const finishedStatuses = ['done', 'completed'];
+    return finishedStatuses.includes(status.toLowerCase());
   };
 
   // Helper function to extract date part from date string
   const getDatePart = (dateStr: string): string => {
+    if (!dateStr) return '';
     // Handle both "YYYY-MM-DD" and "YYYY-MM-DD HH:MM:SS" formats
     return dateStr.split(' ')[0];
   };
@@ -1105,7 +1133,7 @@ function SchedulePanel({ user, darkMode, fontSize }: { user: User; darkMode: boo
     
     const tomorrow = new Date(today);
     tomorrow.setDate(tomorrow.getDate() + 1);
-    
+    const tomorrowStr = tomorrow.toISOString().split('T')[0];
     
     const day3 = new Date(today);
     day3.setDate(day3.getDate() + 3);
@@ -1117,6 +1145,8 @@ function SchedulePanel({ user, darkMode, fontSize }: { user: User; darkMode: boo
 
     return schedules.filter(s => {
       const scheduleDate = getDatePart(s.date);
+      if (!scheduleDate) return false;
+      
       const isFinished = isTaskFinished(s.status);
       
       switch (filter) {
@@ -1124,10 +1154,10 @@ function SchedulePanel({ user, darkMode, fontSize }: { user: User; darkMode: boo
           // Only today and not finished
           return scheduleDate === todayStr && !isFinished;
         case '3days':
-          // Tomorrow to day 3 (exclusive of today) and not finished
-          return scheduleDate > todayStr && scheduleDate <= day3Str && !isFinished;
+          // Tomorrow to day 3 (inclusive) and not finished
+          return scheduleDate >= tomorrowStr && scheduleDate <= day3Str && !isFinished;
         case '7days':
-          // Day 4 to day 7 (exclusive of 3 days) and not finished
+          // Day 4 to day 7 (inclusive) and not finished
           return scheduleDate > day3Str && scheduleDate <= day7Str && !isFinished;
         case 'overdue':
           // Before today and not finished

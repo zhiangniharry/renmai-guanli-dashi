@@ -279,6 +279,12 @@ async def update_contact(contact_id: int, username: str, contact: ContactUpdate)
     conn = get_user_db(username)
     cursor = conn.cursor()
     
+    # First, check if the contact exists
+    cursor.execute("SELECT * FROM contacts WHERE id = ?", (contact_id,))
+    if not cursor.fetchone():
+        conn.close()
+        raise HTTPException(status_code=404, detail="Contact not found")
+    
     updates = []
     params = []
     for field, value in contact.dict(exclude_unset=True).items():
