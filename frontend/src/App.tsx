@@ -15,6 +15,7 @@ interface Contact {
   next_contact: string;
   chat_history: string;
   notes: string;
+  next_action_plan: string;
 }
 
 interface Schedule {
@@ -710,9 +711,17 @@ function HistoryModal({ contact, darkMode, fontSize, onClose }: { contact: Conta
           
           {/* Notes Section */}
           <section>
-            <h3 className="text-xl font-bold text-white mb-4">备注 / 行动计划</h3>
+            <h3 className="text-xl font-bold text-white mb-4">备注</h3>
             <div className={`p-4 rounded-xl ${darkMode ? 'bg-gray-800' : 'bg-gray-100'}`}>
               <p className="whitespace-pre-wrap">{contact.notes || '暂无备注'}</p>
+            </div>
+          </section>
+          
+          {/* Next Action Plan Section */}
+          <section>
+            <h3 className="text-xl font-bold text-white mb-4">下一步行动计划</h3>
+            <div className={`p-4 rounded-xl ${darkMode ? 'bg-gray-800' : 'bg-gray-100'}`}>
+              <p className="whitespace-pre-wrap">{contact.next_action_plan || '暂无行动计划'}</p>
             </div>
           </section>
         </div>
@@ -883,6 +892,10 @@ function ContactsPanel({ user, darkMode, fontSize }: { user: User; darkMode: boo
                 <div className={`${fs.base} space-y-1 ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
                   {contact.last_contact && <p>上次联系: {contact.last_contact}</p>}
                   {contact.next_contact && <p>下次联系: {contact.next_contact}</p>}
+                  {contact.next_action_plan && (
+                    <p className="text-indigo-400">行动计划: {contact.next_action_plan.length > 50 ? 
+                      contact.next_action_plan.substring(0, 50) + '...' : contact.next_action_plan}</p>
+                  )}
                 </div>
               </div>
             ))}
@@ -917,7 +930,7 @@ function ContactsPanel({ user, darkMode, fontSize }: { user: User; darkMode: boo
 // ==================== Contact Modal ====================
 function ContactModal({ contact, darkMode, fontSize, onSave, onClose }: { contact: Contact | null; darkMode: boolean; fontSize: FontSize; onSave: (c: Contact) => void; onClose: () => void }) {
   const [form, setForm] = useState<Contact>(contact || {
-    name: '', relation: '', last_contact: '', next_contact: '', chat_history: '', notes: ''
+    name: '', relation: '', last_contact: '', next_contact: '', chat_history: '', notes: '', next_action_plan: ''
   });
   const fs = fontSizeClasses[fontSize];
 
@@ -979,6 +992,34 @@ function ContactModal({ contact, darkMode, fontSize, onSave, onClose }: { contac
                 className={`w-full px-3 py-2 sm:px-4 sm:py-3 rounded-xl border ${fs.sm} ${darkMode ? 'bg-gray-800 border-gray-700 text-white' : 'bg-gray-50 border-gray-200'}`}
               />
             </div>
+          </div>
+
+          {/* Notes */}
+          <div>
+            <label className={`block ${fs.base} font-medium mb-1 ${darkMode ? 'text-gray-400' : 'text-gray-600'}`}>
+              备注
+            </label>
+            <textarea
+              value={form.notes}
+              onChange={(e) => setForm({ ...form, notes: e.target.value })}
+              placeholder="输入备注..."
+              rows={3}
+              className={`w-full px-3 py-2 sm:px-4 sm:py-3 rounded-xl border ${fs.sm} ${darkMode ? 'bg-gray-800 border-gray-700 text-white' : 'bg-gray-50 border-gray-200'}`}
+            />
+          </div>
+
+          {/* Next Action Plan */}
+          <div>
+            <label className={`block ${fs.base} font-medium mb-1 ${darkMode ? 'text-gray-400' : 'text-gray-600'}`}>
+              下一步行动计划
+            </label>
+            <textarea
+              value={form.next_action_plan}
+              onChange={(e) => setForm({ ...form, next_action_plan: e.target.value })}
+              placeholder="输入下一步行动计划..."
+              rows={3}
+              className={`w-full px-3 py-2 sm:px-4 sm:py-3 rounded-xl border ${fs.sm} ${darkMode ? 'bg-gray-800 border-gray-700 text-white' : 'bg-gray-50 border-gray-200'}`}
+            />
           </div>
         </div>
 
