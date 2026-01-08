@@ -445,6 +445,7 @@ function Dashboard({ user, onLogout, onHome, darkMode, setDarkMode, fontSize, se
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
   const [chatMinimized, setChatMinimized] = useState(false);
+  const [refreshKey, setRefreshKey] = useState({ contacts: 0, schedule: 0 });
   const fs = fontSizeClasses[fontSize];
 
   const tabs = [
@@ -452,6 +453,16 @@ function Dashboard({ user, onLogout, onHome, darkMode, setDarkMode, fontSize, se
     { id: 'schedule', label: '日程', icon: '📅' },
     ...(user.is_admin ? [{ id: 'admin', label: '管理', icon: '⚙️' }] : []),
   ];
+
+  // 刷新数据函数
+  const refreshData = (type: 'contacts' | 'schedule' | 'all') => {
+    if (type === 'contacts' || type === 'all') {
+      setRefreshKey(prev => ({ ...prev, contacts: prev.contacts + 1 }));
+    }
+    if (type === 'schedule' || type === 'all') {
+      setRefreshKey(prev => ({ ...prev, schedule: prev.schedule + 1 }));
+    }
+  };
 
   return (
     <div className="flex h-screen">
@@ -524,6 +535,21 @@ function Dashboard({ user, onLogout, onHome, darkMode, setDarkMode, fontSize, se
                 {darkMode ? '☀️' : '🌙'}
               </button>
             </div>
+            {/* 刷新按钮 */}
+            <div className="grid grid-cols-2 gap-2 mb-2">
+              <button
+                onClick={() => refreshData('contacts')}
+                className={`py-2 rounded-lg ${fs.base} transition-all ${darkMode ? 'bg-blue-700 hover:bg-blue-600' : 'bg-blue-100 hover:bg-blue-200'}`}
+              >
+                🔄 刷新联系人
+              </button>
+              <button
+                onClick={() => refreshData('schedule')}
+                className={`py-2 rounded-lg ${fs.base} transition-all ${darkMode ? 'bg-green-700 hover:bg-green-600' : 'bg-green-100 hover:bg-green-200'}`}
+              >
+                🔄 刷新日程
+              </button>
+            </div>
             <button
               onClick={onLogout}
               className={`w-full py-2 rounded-lg ${fs.base} bg-red-500/20 text-red-400 hover:bg-red-500/30 transition-all`}
@@ -555,8 +581,22 @@ function Dashboard({ user, onLogout, onHome, darkMode, setDarkMode, fontSize, se
 
         {/* Content */}
         <div className="flex-1 overflow-auto p-6">
-          {activeTab === 'contacts' && <ContactsPanel user={user} darkMode={darkMode} fontSize={fontSize} />}
-          {activeTab === 'schedule' && <SchedulePanel user={user} darkMode={darkMode} fontSize={fontSize} />}
+          {activeTab === 'contacts' && (
+            <ContactsPanel 
+              key={`contacts-${refreshKey.contacts}`}
+              user={user} 
+              darkMode={darkMode} 
+              fontSize={fontSize} 
+            />
+          )}
+          {activeTab === 'schedule' && (
+            <SchedulePanel 
+              key={`schedule-${refreshKey.schedule}`}
+              user={user} 
+              darkMode={darkMode} 
+              fontSize={fontSize} 
+            />
+          )}
           {activeTab === 'admin' && user.is_admin && <AdminPanel user={user} darkMode={darkMode} fontSize={fontSize} />}
         </div>
       </main>
@@ -578,6 +618,7 @@ function Dashboard({ user, onLogout, onHome, darkMode, setDarkMode, fontSize, se
           minimized={chatMinimized}
           onMinimize={() => setChatMinimized(!chatMinimized)}
           onClose={() => setChatOpen(false)}
+          onDataUpdated={refreshData}
         />
       )}
     </div>
@@ -585,7 +626,15 @@ function Dashboard({ user, onLogout, onHome, darkMode, setDarkMode, fontSize, se
 }
 
 // ==================== Chat Dialog ====================
-function ChatDialog({ user, darkMode, fontSize, minimized, onMinimize, onClose }: { user: User; darkMode: boolean; fontSize: FontSize; minimized: boolean; onMinimize: () => void; onClose: () => void }) {
+function ChatDialog({ user, darkMode, fontSize, minimized, onMinimize, onClose, onDataUpdated }: { 
+  user: User; 
+  darkMode: boolean; 
+  fontSize: FontSize; 
+  minimized: boolean; 
+  onMinimize: () => void; 
+  onClose: () => void;
+  onDataUpdated?: (type: 'contacts' | 'schedule' | 'all') => void;
+}) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
@@ -650,6 +699,32 @@ function ChatDialog({ user, darkMode, fontSize, minimized, onMinimize, onClose }
         body: JSON.stringify({ message: userMessage }),
       });
       setMessages(prev => [...prev, { role: 'assistant', content: data.response }]);
+      
+      // 检查聊天回复是否包含数据库更新操作
+      // 如果回复中包含"操作成功"、"更新"、"添加"、"删除"等关键词，刷新相关数据
+      const responseText = data.response.toLowerCase();
+      const updateKeywords = ['操作成功', '更新', '添加', '删除', '修改', '完成', '成功', '✅', '⚙️'];
+      const hasUpdate = updateKeywords.some(keyword => 
+        responseText.includes(keyword.toLowerCase())
+      );
+      
+      if (hasUpdate) {
+        // 显示刷新提示
+        console.log('检测到数据库更新，可能需要刷新页面数据');
+        // 在实际应用中，这里可以触发数据刷新
+        // 由于组件结构，我们无法直接刷新ContactsPanel和SchedulePanel的数据
+        // 所以添加一个提示让用户知道需要刷新
+        setTimeout(() => {
+          // 添加一个临时消息提示用户刷新
+          const refreshMessage = "💡 检测到数据库更新，请手动刷新联系人/日程列表以查看最新数据。";
+          if (!messages.some(msg => msg.content.includes(refreshMessage))) {
+            setMessages(prev => [...prev, { 
+              role: 'assistant', 
+              content: refreshMessage 
+            }]);
+          }
+        }, 500);
+      }
     } catch (err: any) {
       setMessages(prev => [...prev, { role: 'assistant', content: `Error: ${err.message}` }]);
     } finally {
@@ -863,6 +938,32 @@ function ChatPanel({ user, darkMode, fontSize }: { user: User; darkMode: boolean
         body: JSON.stringify({ message: userMessage }),
       });
       setMessages(prev => [...prev, { role: 'assistant', content: data.response }]);
+      
+      // 检查聊天回复是否包含数据库更新操作
+      const responseText = data.response.toLowerCase();
+      const updateKeywords = ['操作成功', '更新', '添加', '删除', '修改', '完成', '成功', '✅', '⚙️', 'write', 'insert', 'update', 'delete'];
+      const hasUpdate = updateKeywords.some(keyword => 
+        responseText.includes(keyword.toLowerCase())
+      );
+      
+      if (hasUpdate && onDataUpdated) {
+        // 根据回复内容判断更新了哪种数据
+        if (responseText.includes('contact') || responseText.includes('联系人')) {
+          onDataUpdated('contacts');
+        } else if (responseText.includes('schedule') || responseText.includes('日程') || responseText.includes('任务')) {
+          onDataUpdated('schedule');
+        } else {
+          onDataUpdated('all');
+        }
+        
+        // 添加提示消息
+        setTimeout(() => {
+          setMessages(prev => [...prev, { 
+            role: 'assistant', 
+            content: "🔄 已自动刷新相关数据，请查看更新后的列表。" 
+          }]);
+        }, 300);
+      }
     } catch (err: any) {
       setMessages(prev => [...prev, { role: 'assistant', content: `Error: ${err.message}` }]);
     } finally {

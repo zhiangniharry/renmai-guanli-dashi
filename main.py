@@ -79,7 +79,6 @@ class Contact(BaseModel):
     chat_history: str = ""
     notes: str = ""
     group_name: str = "默认分组"
-    group_name: str = "默认分组"
 
 class ContactUpdate(BaseModel):
     name: Optional[str] = None
@@ -88,7 +87,6 @@ class ContactUpdate(BaseModel):
     next_contact: Optional[str] = None
     chat_history: Optional[str] = None
     notes: Optional[str] = None
-    group_name: Optional[str] = None
     group_name: Optional[str] = None
 
 class Schedule(BaseModel):

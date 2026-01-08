@@ -21,8 +21,10 @@ from openai import OpenAI
 # ==========================================
 # AI 配置
 # ==========================================
+# Get API key from environment variable or use default
+import os
 AI_CONFIG = {
-    "api_key": "sk-158d53332cc240449710157006f2d2d0",
+    "api_key": os.environ.get("DEEPSEEK_API_KEY", "sk-158d53332cc240449710157006f2d2d0"),
     "base_url": "https://api.deepseek.com",
     "model": "deepseek-chat",
     "temperature": 0.3
@@ -42,9 +44,18 @@ class MultiAgentChatService:
         self.temperature = AI_CONFIG["temperature"]
 
     def _get_connection(self):
-        if not self.db_path or not os.path.exists(self.db_path):
+        if not self.db_path:
             return None
-        return sqlite3.connect(self.db_path)
+        # Ensure the directory exists
+        db_dir = os.path.dirname(self.db_path)
+        if db_dir and not os.path.exists(db_dir):
+            os.makedirs(db_dir, exist_ok=True)
+        # Connect to database
+        try:
+            return sqlite3.connect(self.db_path)
+        except Exception as e:
+            print(f"Database connection error: {e}")
+            return None
 
     def _get_chat_history(self, limit: int = 5) -> List[Dict[str, str]]:
         """获取最近的聊天历史"""
@@ -64,10 +75,18 @@ class MultiAgentChatService:
             return "数据库连接失败"
         
         result = []
-        tables = ['contacts', 'schedule', 'contact_groups']
+        # Only include tables that exist
+        tables = ['contacts', 'schedule']
         
         for table in tables:
             try:
+                # Check if table exists
+                cursor = conn.cursor()
+                cursor.execute(f"SELECT name FROM sqlite_master WHERE type='table' AND name='{table}'")
+                if not cursor.fetchone():
+                    result.append(f"### 表: {table} - 不存在")
+                    continue
+                    
                 schema = pd.read_sql(f'PRAGMA table_info({table});', conn)
                 samples = pd.read_sql(f'SELECT * FROM {table} LIMIT 5;', conn)
                 result.append(f"### 表: {table}")
@@ -99,14 +118,17 @@ class MultiAgentChatService:
                 conn.commit()
                 result_data = {'affected_rows': cursor.rowcount}
             
-            # 记录操作日志
+            # 记录操作日志 - only if operation_logs table exists
             try:
-                log_sql = f"""
-                INSERT INTO operation_logs (timestamp, operation_type, table_name, details, status)
-                VALUES (DATETIME('now'), '{query_type}', '{table_name}', '{sql[:500]}', 'success')
-                """
-                cursor.execute(log_sql)
-                conn.commit()
+                # Check if operation_logs table exists
+                cursor.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='operation_logs'")
+                if cursor.fetchone():
+                    log_sql = f"""
+                    INSERT INTO operation_logs (timestamp, operation_type, table_name, details, status)
+                    VALUES (DATETIME('now'), '{query_type}', '{table_name}', '{sql[:500]}', 'success')
+                    """
+                    cursor.execute(log_sql)
+                    conn.commit()
             except:
                 pass
             

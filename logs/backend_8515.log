@@ -42,3 +42,15 @@ INFO:     137.220.242.113:56530 - "OPTIONS /api/schedule?username=zhiangni@163.c
 INFO:     137.220.242.113:56542 - "GET /api/contacts?username=zhiangni@163.com HTTP/1.1" 200 OK
 INFO:     137.220.242.113:56556 - "GET /api/schedule?username=zhiangni@163.com&days=365 HTTP/1.1" 200 OK
 INFO:     137.220.242.113:56570 - "GET /api/contacts?username=zhiangni@163.com HTTP/1.1" 200 OK
+INFO:     137.220.242.113:56092 - "OPTIONS /api/contacts?username=zhiangni@163.com HTTP/1.1" 200 OK
+INFO:     137.220.242.113:56098 - "GET /api/contacts?username=zhiangni@163.com HTTP/1.1" 200 OK
+INFO:     137.220.242.113:56110 - "OPTIONS /api/schedule?username=zhiangni@163.com&days=365 HTTP/1.1" 200 OK
+INFO:     137.220.242.113:56126 - "GET /api/contacts?username=zhiangni@163.com HTTP/1.1" 200 OK
+INFO:     137.220.242.113:56130 - "GET /api/schedule?username=zhiangni@163.com&days=365 HTTP/1.1" 200 OK
+INFO:     137.220.242.113:53540 - "GET /api/contacts?username=zhiangni@163.com HTTP/1.1" 200 OK
+INFO:     137.220.242.113:53556 - "OPTIONS /api/chat/history?username=zhiangni@163.com HTTP/1.1" 200 OK
+INFO:     137.220.242.113:53560 - "GET /api/chat/history?username=zhiangni@163.com HTTP/1.1" 200 OK
+INFO:     137.220.242.113:48452 - "OPTIONS /api/chat?username=zhiangni@163.com HTTP/1.1" 200 OK
+INFO:     137.220.242.113:48468 - "POST /api/chat?username=zhiangni@163.com HTTP/1.1" 200 OK
+INFO:     137.220.242.113:53432 - "GET /api/contacts?username=zhiangni@163.com HTTP/1.1" 200 OK
+INFO:     137.220.242.113:53444 - "GET /api/chat/history?username=zhiangni@163.com HTTP/1.1" 200 OK
