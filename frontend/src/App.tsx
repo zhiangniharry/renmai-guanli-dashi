@@ -41,7 +41,19 @@ const fontSizeClasses: Record<FontSize, { base: string; sm: string; lg: string; 
 };
 
 // ==================== API Helper ====================
-const API_BASE = process.env.NODE_ENV === 'production' ? 'https://your-production-domain.com' : 'http://localhost:8511';
+// Determine API base URL
+// In development, React runs on port 3000, backend on 8511
+// In production, both are served from the same origin
+const getApiBase = () => {
+  // Check if we're in development mode
+  if (window.location.hostname === 'localhost' && window.location.port === '3000') {
+    return 'http://localhost:8511';
+  }
+  // For production or when served from backend
+  return '';
+};
+
+const API_BASE = getApiBase();
 
 async function api(endpoint: string, options: RequestInit = {}) {
   try {
