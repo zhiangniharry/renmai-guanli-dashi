@@ -866,10 +866,10 @@ function ContactsPanel({ user, darkMode, fontSize }: { user: User; darkMode: boo
                   <div className="flex gap-1">
                     <button
                       onClick={(e) => handleShowHistory(contact, e)}
-                      className={`p-2 rounded-lg transition-all ${darkMode ? 'bg-gray-800/50 hover:bg-gray-700/50' : 'bg-white/50 hover:bg-white/80'} backdrop-blur-sm`}
+                      className={`px-3 py-1.5 rounded-lg transition-all ${darkMode ? 'bg-indigo-900/50 hover:bg-indigo-800/50 text-indigo-300' : 'bg-indigo-100 hover:bg-indigo-200 text-indigo-700'} backdrop-blur-sm font-medium ${fs.base}`}
                       title="历史记录"
                     >
-                      历史记录
+                      📜 历史
                     </button>
                     <button
                       onClick={(e) => { e.stopPropagation(); handleDelete(contact.id!); }}
