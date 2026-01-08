@@ -893,12 +893,16 @@ function ContactsPanel({ user, darkMode, fontSize }: { user: User; darkMode: boo
                   {contact.last_contact && <p>上次联系: {contact.last_contact}</p>}
                   {contact.next_contact && <p>下次联系: {contact.next_contact}</p>}
                   {contact.next_action_plan && (
-                    <div className="mt-2 p-2 rounded-lg bg-indigo-500/10 border border-indigo-500/20">
-                      <p className="text-indigo-300 font-medium text-xs mb-1">📋 行动计划</p>
-                      <p className="text-indigo-100 text-sm whitespace-pre-wrap break-words">
-                        {contact.next_action_plan.length > 100 ? 
-                          contact.next_action_plan.substring(0, 100) + '...' : contact.next_action_plan}
-                      </p>
+                    <div className="mt-2 p-2 rounded-lg bg-gradient-to-r from-indigo-500/10 to-purple-500/10 border border-indigo-500/30">
+                      <div className="flex items-center gap-2 mb-1">
+                        <span className="text-indigo-300 font-medium text-xs">📋</span>
+                        <span className="text-indigo-300 font-medium text-xs">行动计划</span>
+                      </div>
+                      <div className="max-h-20 overflow-y-auto pr-1">
+                        <p className="text-indigo-50 text-sm whitespace-pre-wrap break-words leading-relaxed">
+                          {contact.next_action_plan}
+                        </p>
+                      </div>
                     </div>
                   )}
                 </div>
