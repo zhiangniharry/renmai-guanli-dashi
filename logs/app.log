@@ -1,0 +1,17 @@
+INFO:     Started server process [4081256]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8511 (Press CTRL+C to quit)
+INFO:     137.220.242.113:55206 - "GET / HTTP/1.1" 200 OK
+INFO:     137.220.242.113:55212 - "GET /assets/index-BqYD_DKT.js HTTP/1.1" 200 OK
+INFO:     137.220.242.113:55224 - "GET /assets/index-BUNuC1qr.css HTTP/1.1" 200 OK
+INFO:     137.220.242.113:59240 - "GET /api/contacts?username=zhiangni@163.com HTTP/1.1" 200 OK
+INFO:     137.220.242.113:59252 - "GET /api/contacts?username=zhiangni@163.com HTTP/1.1" 200 OK
+INFO:     137.220.242.113:56072 - "GET /api/contacts?username=zhiangni@163.com HTTP/1.1" 200 OK
+INFO:     137.220.242.113:56084 - "GET /api/schedule?username=zhiangni@163.com&days=365 HTTP/1.1" 200 OK
+INFO:     137.220.242.113:56088 - "GET /api/contacts?username=zhiangni@163.com HTTP/1.1" 200 OK
+INFO:     137.220.242.113:56090 - "GET /api/contacts?username=zhiangni@163.com HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [4081256]

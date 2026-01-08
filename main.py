@@ -78,7 +78,7 @@ class Contact(BaseModel):
     next_contact: str = ""
     chat_history: str = ""
     notes: str = ""
-    next_action_plan: str = ""
+    group_name: str = "默认分组"
     group_name: str = "默认分组"
 
 class ContactUpdate(BaseModel):
@@ -88,7 +88,7 @@ class ContactUpdate(BaseModel):
     next_contact: Optional[str] = None
     chat_history: Optional[str] = None
     notes: Optional[str] = None
-    next_action_plan: Optional[str] = None
+    group_name: Optional[str] = None
     group_name: Optional[str] = None
 
 class Schedule(BaseModel):
@@ -265,8 +265,8 @@ async def create_contact(username: str, contact: Contact):
     conn = get_user_db(username)
     cursor = conn.cursor()
     cursor.execute(
-        "INSERT INTO contacts (name, relation, last_contact, next_contact, chat_history, notes, next_action_plan, group_name) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-        (contact.name, contact.relation, contact.last_contact, contact.next_contact, contact.chat_history, contact.notes, contact.next_action_plan, contact.group_name)
+        "INSERT INTO contacts (name, relation, last_contact, next_contact, chat_history, notes, group_name) VALUES (?, ?, ?, ?, ?, ?, ?)",
+        (contact.name, contact.relation, contact.last_contact, contact.next_contact, contact.chat_history, contact.notes, contact.group_name)
     )
     conn.commit()
     contact_id = cursor.lastrowid
@@ -278,12 +278,6 @@ async def create_contact(username: str, contact: Contact):
 async def update_contact(contact_id: int, username: str, contact: ContactUpdate):
     conn = get_user_db(username)
     cursor = conn.cursor()
-    
-    # First, check if the contact exists
-    cursor.execute("SELECT * FROM contacts WHERE id = ?", (contact_id,))
-    if not cursor.fetchone():
-        conn.close()
-        raise HTTPException(status_code=404, detail="Contact not found")
     
     updates = []
     params = []

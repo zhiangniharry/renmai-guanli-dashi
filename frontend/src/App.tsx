@@ -15,7 +15,6 @@ interface Contact {
   next_contact: string;
   chat_history: string;
   notes: string;
-  next_action_plan: string;
 }
 
 interface Schedule {
@@ -41,44 +40,21 @@ const fontSizeClasses: Record<FontSize, { base: string; sm: string; lg: string; 
 };
 
 // ==================== API Helper ====================
-// Determine API base URL
-// In development, React runs on port 3000, backend on 8511
-// In production, both are served from the same origin
-const getApiBase = () => {
-  // Check if we're in development mode
-  if (window.location.hostname === 'localhost' && window.location.port === '3000') {
-    return 'http://localhost:8511';
-  }
-  // For production or when served from backend
-  return '';
-};
-
-const API_BASE = getApiBase();
+const API_BASE = '';
 
 async function api(endpoint: string, options: RequestInit = {}) {
-  try {
-    const response = await fetch(`${API_BASE}${endpoint}`, {
-      ...options,
-      headers: {
-        'Content-Type': 'application/json',
-        ...options.headers,
-      },
-    });
-    if (!response.ok) {
-      let errorDetail = 'API Error';
-      try {
-        const error = await response.json();
-        errorDetail = error.detail || error.message || JSON.stringify(error);
-      } catch {
-        errorDetail = `HTTP ${response.status}: ${response.statusText}`;
-      }
-      throw new Error(errorDetail);
-    }
-    return response.json();
-  } catch (error) {
-    console.error('API call failed:', error);
-    throw error;
+  const response = await fetch(`${API_BASE}${endpoint}`, {
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+  if (!response.ok) {
+    const error = await response.json();
+    throw new Error(error.detail || 'API Error');
   }
+  return response.json();
 }
 
 // ==================== Main App ====================
@@ -712,58 +688,12 @@ function ChatPanel({ user, darkMode, fontSize }: { user: User; darkMode: boolean
   );
 }
 
-// ==================== History Modal ====================
-function HistoryModal({ contact, darkMode, fontSize, onClose }: { contact: Contact; darkMode: boolean; fontSize: FontSize; onClose: () => void }) {
-  const fs = fontSizeClasses[fontSize];
-
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-      <div className="relative w-full max-w-2xl bg-gray-900 border border-gray-800 rounded-3xl p-8 shadow-2xl">
-        <button onClick={onClose} className="absolute top-6 right-6 text-gray-400 hover:text-white text-2xl">✕</button>
-        <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-indigo-400 to-purple-400 bg-clip-text text-transparent">
-          📖 {contact.name} 的历史聊天记录
-        </h2>
-        <div className="space-y-6 text-gray-300 overflow-y-auto max-h-[60vh] pr-4">
-          {/* Chat History Section */}
-          <section>
-            <h3 className="text-xl font-bold text-white mb-4">聊天记录 / 互动日志</h3>
-            <div className={`p-4 rounded-xl ${darkMode ? 'bg-gray-800' : 'bg-gray-100'}`}>
-              <p className="whitespace-pre-wrap">{contact.chat_history || '暂无聊天记录'}</p>
-            </div>
-          </section>
-          
-          {/* Notes Section */}
-          <section>
-            <h3 className="text-xl font-bold text-white mb-4">备注</h3>
-            <div className={`p-4 rounded-xl ${darkMode ? 'bg-gray-800' : 'bg-gray-100'}`}>
-              <p className="whitespace-pre-wrap">{contact.notes || '暂无备注'}</p>
-            </div>
-          </section>
-          
-          {/* Next Action Plan Section */}
-          <section>
-            <h3 className="text-xl font-bold text-white mb-4">下一步行动计划</h3>
-            <div className={`p-4 rounded-xl ${darkMode ? 'bg-gray-800' : 'bg-gray-100'}`}>
-              <p className="whitespace-pre-wrap">{contact.next_action_plan || '暂无行动计划'}</p>
-            </div>
-          </section>
-        </div>
-        <button onClick={onClose} className="w-full mt-8 py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold transition-all">
-          关闭
-        </button>
-      </div>
-    </div>
-  );
-}
-
 // ==================== Contacts Panel ====================
 function ContactsPanel({ user, darkMode, fontSize }: { user: User; darkMode: boolean; fontSize: FontSize }) {
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
   const [editingContact, setEditingContact] = useState<Contact | null>(null);
-  const [showHistoryModal, setShowHistoryModal] = useState(false);
-  const [selectedContact, setSelectedContact] = useState<Contact | null>(null);
   const [search, setSearch] = useState('');
   const [selectedGroup, setSelectedGroup] = useState('all');
   const fs = fontSizeClasses[fontSize];
@@ -808,26 +738,19 @@ function ContactsPanel({ user, darkMode, fontSize }: { user: User; darkMode: boo
       setShowModal(false);
       setEditingContact(null);
       fetchContacts();
-    } catch (err: any) {
-      console.error('Failed to save contact:', err);
-      alert(`保存失败: ${err.message}`);
+    } catch (err) {
+      console.error(err);
     }
   };
 
   const handleDelete = async (id: number) => {
-    if (!confirm('确定要删除此联系人吗？')) return;
+    if (!confirm('Are you sure you want to delete this contact?')) return;
     try {
       await api(`/api/contacts/${id}?username=${user.username}`, { method: 'DELETE' });
       fetchContacts();
     } catch (err) {
       console.error(err);
     }
-  };
-
-  const handleShowHistory = (contact: Contact, e: React.MouseEvent) => {
-    e.stopPropagation();
-    setSelectedContact(contact);
-    setShowHistoryModal(true);
   };
 
   return (
@@ -896,38 +819,16 @@ function ContactsPanel({ user, darkMode, fontSize }: { user: User; darkMode: boo
                       <p className={`${fs.base} ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>{contact.relation || '未分组'}</p>
                     </div>
                   </div>
-                  <div className="flex gap-1">
-                    <button
-                      onClick={(e) => handleShowHistory(contact, e)}
-                      className={`px-3 py-1.5 rounded-lg transition-all ${darkMode ? 'bg-indigo-900/50 hover:bg-indigo-800/50 text-indigo-300' : 'bg-indigo-100 hover:bg-indigo-200 text-indigo-700'} backdrop-blur-sm font-medium ${fs.base}`}
-                      title="历史记录"
-                    >
-                      📜 历史
-                    </button>
-                    <button
-                      onClick={(e) => { e.stopPropagation(); handleDelete(contact.id!); }}
-                      className="p-2 rounded-lg hover:bg-red-500/20 text-red-400 transition-all"
-                      title="删除"
-                    >
-                      🗑️
-                    </button>
-                  </div>
+                  <button
+                    onClick={(e) => { e.stopPropagation(); handleDelete(contact.id!); }}
+                    className="p-2 rounded-lg hover:bg-red-500/20 text-red-400 transition-all"
+                  >
+                    🗑️
+                  </button>
                 </div>
                 <div className={`${fs.base} space-y-1 ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
                   {contact.last_contact && <p>上次联系: {contact.last_contact}</p>}
                   {contact.next_contact && <p>下次联系: {contact.next_contact}</p>}
-                  {contact.next_action_plan && (
-                    <div className="mt-2 p-2 rounded-lg bg-gradient-to-r from-indigo-500/10 to-purple-500/10 border border-indigo-500/30">
-                      <div className="flex items-center gap-2 mb-1">
-                        <span className="text-indigo-300 font-medium text-xs">📋</span>
-                        <span className="text-indigo-300 font-medium text-xs">行动计划</span>
-                      </div>
-                      <p className="text-indigo-50 text-sm whitespace-pre-wrap break-words leading-relaxed">
-                        {contact.next_action_plan.length > 100 ? 
-                          contact.next_action_plan.substring(0, 100) + '...' : contact.next_action_plan}
-                      </p>
-                    </div>
-                  )}
                 </div>
               </div>
             ))}
@@ -935,7 +836,7 @@ function ContactsPanel({ user, darkMode, fontSize }: { user: User; darkMode: boo
         )}
       </div>
 
-      {/* Contact Modal */}
+      {/* Modal */}
       {showModal && (
         <ContactModal
           contact={editingContact}
@@ -945,16 +846,6 @@ function ContactsPanel({ user, darkMode, fontSize }: { user: User; darkMode: boo
           onClose={() => { setShowModal(false); setEditingContact(null); }}
         />
       )}
-
-      {/* History Modal */}
-      {showHistoryModal && selectedContact && (
-        <HistoryModal
-          contact={selectedContact}
-          darkMode={darkMode}
-          fontSize={fontSize}
-          onClose={() => { setShowHistoryModal(false); setSelectedContact(null); }}
-        />
-      )}
     </div>
   );
 }
@@ -962,128 +853,186 @@ function ContactsPanel({ user, darkMode, fontSize }: { user: User; darkMode: boo
 // ==================== Contact Modal ====================
 function ContactModal({ contact, darkMode, fontSize, onSave, onClose }: { contact: Contact | null; darkMode: boolean; fontSize: FontSize; onSave: (c: Contact) => void; onClose: () => void }) {
   const [form, setForm] = useState<Contact>(contact || {
-    name: '', relation: '', last_contact: '', next_contact: '', chat_history: '', notes: '', next_action_plan: ''
+    name: '', relation: '', last_contact: '', next_contact: '', chat_history: '', notes: ''
   });
+  const [showChatHistory, setShowChatHistory] = useState(false);
   const fs = fontSizeClasses[fontSize];
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 overflow-y-auto">
-      <div className={`w-full max-w-lg rounded-2xl p-4 sm:p-6 my-4 ${darkMode ? 'bg-gray-900' : 'bg-white'} max-h-[90vh] overflow-y-auto`}>
-        <h2 className={`${fs.lg} font-bold mb-4`}>{contact ? '编辑联系人' : '添加联系人'}</h2>
-        <div className="space-y-3 sm:space-y-4">
-          {/* Name */}
-          <div>
-            <label className={`block ${fs.base} font-medium mb-1 ${darkMode ? 'text-gray-400' : 'text-gray-600'}`}>
-              姓名 *
-            </label>
-            <input
-              type="text"
-              value={form.name}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
-              placeholder="输入姓名"
-              className={`w-full px-3 py-2 sm:px-4 sm:py-3 rounded-xl border ${fs.sm} ${darkMode ? 'bg-gray-800 border-gray-700 text-white' : 'bg-gray-50 border-gray-200'}`}
-              required
-            />
+    <>
+      <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 overflow-y-auto">
+        <div className={`w-full max-w-lg rounded-2xl p-4 sm:p-6 my-4 ${darkMode ? 'bg-gray-900' : 'bg-white'} max-h-[90vh] overflow-y-auto`}>
+          {/* Header with chat history button */}
+          <div className="flex items-center justify-between mb-4">
+            <h2 className={`${fs.lg} font-bold`}>{contact ? '编辑联系人' : '添加联系人'}</h2>
+            {form.chat_history && (
+              <button
+                type="button"
+                onClick={() => setShowChatHistory(true)}
+                className={`px-3 py-1.5 rounded-lg ${fs.sm} flex items-center gap-2 ${darkMode ? 'bg-indigo-500/20 text-indigo-300 hover:bg-indigo-500/30' : 'bg-indigo-100 text-indigo-600 hover:bg-indigo-200'}`}
+              >
+                <span>📜</span>
+                <span>查看聊天记录</span>
+              </button>
+            )}
           </div>
-
-          {/* Group/Relation */}
-          <div>
-            <label className={`block ${fs.base} font-medium mb-1 ${darkMode ? 'text-gray-400' : 'text-gray-600'}`}>
-              分组 / 关系
-            </label>
-            <input
-              type="text"
-              value={form.relation}
-              onChange={(e) => setForm({ ...form, relation: e.target.value })}
-              placeholder="例如：家人、同事、朋友、投资人"
-              className={`w-full px-3 py-2 sm:px-4 sm:py-3 rounded-xl border ${fs.sm} ${darkMode ? 'bg-gray-800 border-gray-700 text-white' : 'bg-gray-50 border-gray-200'}`}
-            />
-          </div>
-
-          {/* Last Contact & Next Contact */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          
+          <div className="space-y-3 sm:space-y-4">
+            {/* Name */}
             <div>
               <label className={`block ${fs.base} font-medium mb-1 ${darkMode ? 'text-gray-400' : 'text-gray-600'}`}>
-                上次联系
+                姓名 *
               </label>
               <input
-                type="date"
-                value={form.last_contact}
-                onChange={(e) => setForm({ ...form, last_contact: e.target.value })}
+                type="text"
+                value={form.name}
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
+                placeholder="输入姓名"
+                className={`w-full px-3 py-2 sm:px-4 sm:py-3 rounded-xl border ${fs.sm} ${darkMode ? 'bg-gray-800 border-gray-700 text-white' : 'bg-gray-50 border-gray-200'}`}
+                required
+              />
+            </div>
+
+            {/* Group/Relation */}
+            <div>
+              <label className={`block ${fs.base} font-medium mb-1 ${darkMode ? 'text-gray-400' : 'text-gray-600'}`}>
+                分组 / 关系
+              </label>
+              <input
+                type="text"
+                value={form.relation}
+                onChange={(e) => setForm({ ...form, relation: e.target.value })}
+                placeholder="例如：家人、同事、朋友、投资人"
                 className={`w-full px-3 py-2 sm:px-4 sm:py-3 rounded-xl border ${fs.sm} ${darkMode ? 'bg-gray-800 border-gray-700 text-white' : 'bg-gray-50 border-gray-200'}`}
               />
             </div>
+
+            {/* Last Contact & Next Contact */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className={`block ${fs.base} font-medium mb-1 ${darkMode ? 'text-gray-400' : 'text-gray-600'}`}>
+                  上次联系
+                </label>
+                <input
+                  type="date"
+                  value={form.last_contact}
+                  onChange={(e) => setForm({ ...form, last_contact: e.target.value })}
+                  className={`w-full px-3 py-2 sm:px-4 sm:py-3 rounded-xl border ${fs.sm} ${darkMode ? 'bg-gray-800 border-gray-700 text-white' : 'bg-gray-50 border-gray-200'}`}
+                />
+              </div>
+              <div>
+                <label className={`block ${fs.base} font-medium mb-1 ${darkMode ? 'text-gray-400' : 'text-gray-600'}`}>
+                  下次联系
+                </label>
+                <input
+                  type="date"
+                  value={form.next_contact}
+                  onChange={(e) => setForm({ ...form, next_contact: e.target.value })}
+                  className={`w-full px-3 py-2 sm:px-4 sm:py-3 rounded-xl border ${fs.sm} ${darkMode ? 'bg-gray-800 border-gray-700 text-white' : 'bg-gray-50 border-gray-200'}`}
+                />
+              </div>
+            </div>
+
+            {/* Chat History Button (if no chat history exists) */}
+            {!form.chat_history && (
+              <div>
+                <label className={`block ${fs.base} font-medium mb-1 ${darkMode ? 'text-gray-400' : 'text-gray-600'}`}>
+                  聊天记录
+                </label>
+                <button
+                  type="button"
+                  onClick={() => setShowChatHistory(true)}
+                  className={`w-full px-3 py-2 sm:px-4 sm:py-3 rounded-xl border ${fs.sm} flex items-center justify-center gap-2 ${darkMode ? 'bg-gray-800 border-gray-700 text-gray-300 hover:bg-gray-700' : 'bg-gray-50 border-gray-200 text-gray-600 hover:bg-gray-100'}`}
+                >
+                  <span>📜</span>
+                  <span>添加或查看聊天记录</span>
+                </button>
+              </div>
+            )}
+
+            {/* Notes */}
             <div>
               <label className={`block ${fs.base} font-medium mb-1 ${darkMode ? 'text-gray-400' : 'text-gray-600'}`}>
-                下次联系
+                备注 / 行动计划
               </label>
-              <input
-                type="date"
-                value={form.next_contact}
-                onChange={(e) => setForm({ ...form, next_contact: e.target.value })}
+              <textarea
+                value={form.notes}
+                onChange={(e) => setForm({ ...form, notes: e.target.value })}
+                placeholder="附加备注、下一步行动计划、提醒..."
+                rows={2}
                 className={`w-full px-3 py-2 sm:px-4 sm:py-3 rounded-xl border ${fs.sm} ${darkMode ? 'bg-gray-800 border-gray-700 text-white' : 'bg-gray-50 border-gray-200'}`}
               />
             </div>
           </div>
 
-          {/* Chat History */}
-          <div>
-            <label className={`block ${fs.base} font-medium mb-1 ${darkMode ? 'text-gray-400' : 'text-gray-600'}`}>
-              聊天记录
-            </label>
-            <textarea
-              value={form.chat_history}
-              onChange={(e) => setForm({ ...form, chat_history: e.target.value })}
-              placeholder="输入聊天记录..."
-              rows={3}
-              className={`w-full px-3 py-2 sm:px-4 sm:py-3 rounded-xl border ${fs.sm} ${darkMode ? 'bg-gray-800 border-gray-700 text-white' : 'bg-gray-50 border-gray-200'}`}
-            />
+          {/* Buttons */}
+          <div className="flex gap-3 mt-4 sm:mt-6">
+            <button onClick={onClose} className={`flex-1 py-2.5 sm:py-3 rounded-xl font-semibold ${fs.sm} ${darkMode ? 'bg-gray-800 hover:bg-gray-700' : 'bg-gray-100 hover:bg-gray-200'}`}>
+              取消
+            </button>
+            <button
+              onClick={() => onSave(form)}
+              disabled={!form.name}
+              className={`flex-1 py-2.5 sm:py-3 rounded-xl font-semibold ${fs.sm} bg-gradient-to-r from-indigo-500 to-purple-500 text-white disabled:opacity-50`}
+            >
+              保存
+            </button>
           </div>
-
-          {/* Notes */}
-          <div>
-            <label className={`block ${fs.base} font-medium mb-1 ${darkMode ? 'text-gray-400' : 'text-gray-600'}`}>
-              备注
-            </label>
-            <textarea
-              value={form.notes}
-              onChange={(e) => setForm({ ...form, notes: e.target.value })}
-              placeholder="输入备注..."
-              rows={3}
-              className={`w-full px-3 py-2 sm:px-4 sm:py-3 rounded-xl border ${fs.sm} ${darkMode ? 'bg-gray-800 border-gray-700 text-white' : 'bg-gray-50 border-gray-200'}`}
-            />
-          </div>
-
-          {/* Next Action Plan */}
-          <div>
-            <label className={`block ${fs.base} font-medium mb-1 ${darkMode ? 'text-gray-400' : 'text-gray-600'}`}>
-              下一步行动计划
-            </label>
-            <textarea
-              value={form.next_action_plan}
-              onChange={(e) => setForm({ ...form, next_action_plan: e.target.value })}
-              placeholder="输入下一步行动计划..."
-              rows={3}
-              className={`w-full px-3 py-2 sm:px-4 sm:py-3 rounded-xl border ${fs.sm} ${darkMode ? 'bg-gray-800 border-gray-700 text-white' : 'bg-gray-50 border-gray-200'}`}
-            />
-          </div>
-        </div>
-
-        {/* Buttons */}
-        <div className="flex gap-3 mt-4 sm:mt-6">
-          <button onClick={onClose} className={`flex-1 py-2.5 sm:py-3 rounded-xl font-semibold ${fs.sm} ${darkMode ? 'bg-gray-800 hover:bg-gray-700' : 'bg-gray-100 hover:bg-gray-200'}`}>
-            取消
-          </button>
-          <button
-            onClick={() => onSave(form)}
-            disabled={!form.name}
-            className={`flex-1 py-2.5 sm:py-3 rounded-xl font-semibold ${fs.sm} bg-gradient-to-r from-indigo-500 to-purple-500 text-white disabled:opacity-50`}
-          >
-            保存
-          </button>
         </div>
       </div>
-    </div>
+
+      {/* Chat History Modal */}
+      {showChatHistory && (
+        <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-[60] p-4">
+          <div className={`w-full max-w-2xl rounded-2xl ${darkMode ? 'bg-gray-900' : 'bg-white'} max-h-[80vh] overflow-hidden flex flex-col`}>
+            {/* Header */}
+            <div className="p-4 sm:p-6 border-b ${darkMode ? 'border-gray-800' : 'border-gray-200'} flex items-center justify-between">
+              <h3 className={`${fs.lg} font-bold`}>
+                {form.name ? `${form.name} 的聊天记录` : '聊天记录'}
+              </h3>
+              <button
+                onClick={() => setShowChatHistory(false)}
+                className={`p-2 rounded-lg ${darkMode ? 'hover:bg-gray-800' : 'hover:bg-gray-100'}`}
+              >
+                ✕
+              </button>
+            </div>
+            
+            {/* Content */}
+            <div className="flex-1 overflow-auto p-4 sm:p-6">
+              <textarea
+                value={form.chat_history}
+                onChange={(e) => setForm({ ...form, chat_history: e.target.value })}
+                placeholder="在这里记录您的互动、对话、会议笔记..."
+                rows={12}
+                className={`w-full px-4 py-3 rounded-xl border ${fs.sm} ${darkMode ? 'bg-gray-800 border-gray-700 text-white' : 'bg-gray-50 border-gray-200'}`}
+              />
+              <p className={`mt-3 ${fs.sm} ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+                提示：您可以记录与联系人的重要对话、会议要点、个人喜好等信息。
+              </p>
+            </div>
+            
+            {/* Footer */}
+            <div className="p-4 sm:p-6 border-t ${darkMode ? 'border-gray-800' : 'border-gray-200'} flex gap-3">
+              <button
+                onClick={() => setShowChatHistory(false)}
+                className={`flex-1 py-3 rounded-xl font-semibold ${fs.sm} ${darkMode ? 'bg-gray-800 hover:bg-gray-700' : 'bg-gray-100 hover:bg-gray-200'}`}
+              >
+                关闭
+              </button>
+              <button
+                onClick={() => {
+                  setShowChatHistory(false);
+                }}
+                className={`flex-1 py-3 rounded-xl font-semibold ${fs.sm} bg-gradient-to-r from-indigo-500 to-purple-500 text-white`}
+              >
+                保存并关闭
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
   );
 }
 
@@ -1125,14 +1074,12 @@ function SchedulePanel({ user, darkMode, fontSize }: { user: User; darkMode: boo
 
   // Helper function to check if a task is finished
   const isTaskFinished = (status: string): boolean => {
-    if (!status) return false;
-    const finishedStatuses = ['done', 'completed'];
-    return finishedStatuses.includes(status.toLowerCase());
+    const finishedStatuses = ['Done', 'done', 'completed', 'Completed'];
+    return finishedStatuses.includes(status);
   };
 
   // Helper function to extract date part from date string
   const getDatePart = (dateStr: string): string => {
-    if (!dateStr) return '';
     // Handle both "YYYY-MM-DD" and "YYYY-MM-DD HH:MM:SS" formats
     return dateStr.split(' ')[0];
   };
@@ -1145,7 +1092,7 @@ function SchedulePanel({ user, darkMode, fontSize }: { user: User; darkMode: boo
     
     const tomorrow = new Date(today);
     tomorrow.setDate(tomorrow.getDate() + 1);
-    const tomorrowStr = tomorrow.toISOString().split('T')[0];
+    
     
     const day3 = new Date(today);
     day3.setDate(day3.getDate() + 3);
@@ -1157,8 +1104,6 @@ function SchedulePanel({ user, darkMode, fontSize }: { user: User; darkMode: boo
 
     return schedules.filter(s => {
       const scheduleDate = getDatePart(s.date);
-      if (!scheduleDate) return false;
-      
       const isFinished = isTaskFinished(s.status);
       
       switch (filter) {
@@ -1166,10 +1111,10 @@ function SchedulePanel({ user, darkMode, fontSize }: { user: User; darkMode: boo
           // Only today and not finished
           return scheduleDate === todayStr && !isFinished;
         case '3days':
-          // Tomorrow to day 3 (inclusive) and not finished
-          return scheduleDate >= tomorrowStr && scheduleDate <= day3Str && !isFinished;
+          // Tomorrow to day 3 (exclusive of today) and not finished
+          return scheduleDate > todayStr && scheduleDate <= day3Str && !isFinished;
         case '7days':
-          // Day 4 to day 7 (inclusive) and not finished
+          // Day 4 to day 7 (exclusive of 3 days) and not finished
           return scheduleDate > day3Str && scheduleDate <= day7Str && !isFinished;
         case 'overdue':
           // Before today and not finished
