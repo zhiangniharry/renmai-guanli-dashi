@@ -1,19 +1,21 @@
 """
-AI 关系管家 - 多Agent聊天服务 (V5 优化版 - 合并Agent + 并行执行)
+AI 关系管家 - 多Agent聊天服务 (V6 智能版 - AI驱动智能匹配)
 优化架构：
-1. 统一Agent (UnifiedAgent) - 直接从用户意图生成SQL（合并Dispatcher + SQL）
-2. 并行执行多个SQL任务
-3. 对话Agent (ConversationAgent) - 生成友好回复
+1. 智能意图Agent - 基于完整联系人上下文理解用户意图
+2. 智能名称匹配 - 理解称呼变体、关系引用、模糊匹配
+3. 歧义处理 - 当不确定时询问用户确认
+4. 并行执行SQL任务
+5. 对话Agent - 生成友好回复
 
-优化效果：从 2+N 次API调用 → 最多2次API调用
+优化效果：智能AI驱动，无需硬编码规则，处理无限名称变体
 """
 
 import json
 import os
 import sqlite3
 import concurrent.futures
-from datetime import datetime
-from typing import Any, Dict, List, Tuple
+from datetime import datetime, timedelta
+from typing import Any, Dict, List, Tuple, Optional
 
 import pandas as pd
 from openai import OpenAI
@@ -99,6 +101,39 @@ class MultiAgentChatService:
         conn.close()
         return "\n".join(result)
 
+    def _build_contact_context(self) -> str:
+        """构建完整的联系人上下文供AI使用"""
+        conn = self._get_connection()
+        if not conn:
+            return "无联系人数据"
+        
+        try:
+            cursor = conn.cursor()
+            cursor.execute("SELECT name, relation, notes FROM contacts ORDER BY name")
+            contacts = cursor.fetchall()
+            
+            if not contacts:
+                return "联系人列表为空"
+            
+            context = "用户的联系人列表:\n"
+            for contact in contacts:
+                name = contact[0] if isinstance(contact, tuple) else contact['name']
+                relation = contact[1] if isinstance(contact, tuple) else contact.get('relation', '')
+                notes = contact[2] if isinstance(contact, tuple) else contact.get('notes', '')
+                
+                context += f"- {name}"
+                if relation:
+                    context += f" ({relation})"
+                if notes and len(notes) > 0:
+                    context += f" - 备注: {notes[:50]}"
+                context += "\n"
+            
+            return context
+        except Exception as e:
+            return f"读取联系人失败: {e}"
+        finally:
+            conn.close()
+
     def _execute_sql(self, sql: str, query_type: str, table_name: str) -> Dict[str, Any]:
         """执行单条SQL"""
         conn = self._get_connection()
@@ -138,87 +173,107 @@ class MultiAgentChatService:
             conn.close()
             return {'success': False, 'error': str(e), 'data': None}
 
-    # --- 优化: 统一Agent (合并 Dispatcher + SQL Agent) ---
+    # --- 智能意图Agent (AI驱动智能匹配) ---
     def _unified_agent(self, user_input: str) -> Dict[str, Any]:
         """
-        统一Agent - 直接从用户意图生成SQL
-        一次API调用完成：意图理解 + 任务拆解 + SQL生成
+        智能意图Agent - AI驱动智能匹配
+        基于完整联系人上下文理解用户意图，处理名称变体、关系引用、歧义
         """
         chat_history = self._get_chat_history(5)
         schema_and_samples = self._get_schema_and_samples()
+        contact_context = self._build_contact_context()
         
-        system_prompt = f'''你是一个智能数据库助手，具备深度语义理解和SQL生成能力。
+        # 计算明天和后天日期
+        today = datetime.now()
+        tomorrow = (today + timedelta(days=1)).strftime('%Y-%m-%d')
+        day_after_tomorrow = (today + timedelta(days=2)).strftime('%Y-%m-%d')
+        
+        system_prompt = f'''你是一个智能人际关系助手，具备深度语义理解和智能匹配能力。
 
 当前日期: {get_today_date()}
+明天: {tomorrow}
+后天: {day_after_tomorrow}
 
-数据库结构和示例数据:
+{contact_context}
+
+数据库结构:
 {schema_and_samples}
 
-你的任务：
-1. 理解用户的自然语言请求
-2. 分析用户的真实意图，预判可能的歧义
-3. 直接生成需要执行的SQL语句
-4. 给出每个操作的摘要
+---
+**你的智能能力:**
+
+1. **名称匹配智能**
+   - 理解称呼变体: "Bill哥" → 匹配 "Bill 丁"
+   - 理解关系引用: "Zoe妈妈" → 查找Zoe的母亲联系人
+   - 模糊匹配: "老王" 可能指 "王经理" 或 "王总"
+   - 使用联系人列表中的准确名称进行匹配
+
+2. **歧义处理智能**
+   - 如果有多个匹配 (如两个Bill)，设置 ambiguous: true
+   - 返回所有可能的匹配供用户选择
+   - 不要猜测，让用户确认
+
+3. **联动操作智能**
+   - 自动识别: "明天联系X" 需要 schedule + contact 两个操作
+   - 自动识别: "去上海" 只需要 schedule 一个操作
+   - 如果联系人不存在，只生成 schedule 操作
 
 ---
-**【重要】复杂语义理解指南：**
-
-当用户的请求涉及复杂的筛选逻辑时，你需要：
-
-1. **理解真实意图**：用户说的话可能有多种理解方式，你要选择最合理的那个。
-
-2. **预判SQL歧义**：思考如果直接把用户的话翻译成SQL，可能会产生什么错误。
-
-**常见歧义示例：**
-
-| 用户说的话 | 错误理解 | 正确理解 |
-|-----------|---------|---------|
-| "只发过节日祝福没联系过的人" | chat_history包含"祝福"关键词 | chat_history为空，或只有祝福类内容没有实质交流 |
-| "最近没联系的人" | last_contact为空 | last_contact距今较久（如超过30天） |
-| "重要但没跟进的人" | relation包含"重要" | relation标签为Key/Core类，但最近没有交流记录 |
-
-**判断"实质性交流"的关键词**：讨论、聊了、电话、会面、见面、约、合作、项目、进展、回复、确认、安排
-**判断"非实质性交流"的关键词**：祝福、问候、节日、元旦、春节、圣诞、新年、生日快乐
-
----
-**【联动更新原则 - 非常重要】**
-
-当用户安排日程时，需要判断是否涉及具体的人：
-
-1. **涉及人的日程**（如"约张三吃饭"、"和李总开会"、"联系王经理"、"见吴志雄"）：
-   - 操作1: 在 schedule 表添加该事项
-   - 操作2: 更新 contacts 表中该联系人的 next_contact 字段为约定日期
-   - **两个操作都必须生成！**
-
-2. **不涉及人的日程**（如"去上海出差"、"提交报告"、"参加会议"）：
-   - 只需要在 schedule 表添加日程
-
----
-**SQL生成规则：**
-1. 日期格式使用 'YYYY-MM-DD'
-2. 模糊匹配使用 `LIKE '%...%'`
-3. 更新 notes 或 chat_history 字段时，使用追加方式: `字段 = 字段 || CHAR(10) || '[日期] 新内容'`
-4. 复杂筛选用 `NOT LIKE` 或组合条件来排除
-
----
-输出格式 (JSON):
+**输出格式 (JSON):**
 {{
+    "intent": "schedule_contact | query_contacts | update_contact | chat",
     "analysis": "简要分析用户意图（1-2句话）",
+    "mentioned_entities": [
+        {{
+            "text": "用户说的原文",
+            "type": "person | date | action",
+            "matched_contact": "数据库中的准确名称 or null",
+            "confidence": 0.0-1.0,
+            "alternatives": ["其他可能的匹配"]
+        }}
+    ],
+    "ambiguous": true/false,
+    "disambiguation_question": "如果ambiguous=true，问用户的问题",
     "operations": [
         {{
-            "table": "contacts 或 schedule",
-            "query_type": "read 或 write",
+            "table": "contacts | schedule",
+            "query_type": "read | write",
             "sql": "完整的SQL语句",
-            "summary": "这条SQL做了什么（简短描述）"
+            "summary": "操作说明"
         }}
     ]
 }}
 
-如果用户的请求不需要数据库操作（如闲聊、问候），返回：
-{{
-    "analysis": "用户在闲聊/问候",
-    "operations": []
-}}
+**关键规则:**
+- 如果联系人名称不确定，设置 ambiguous: true，不生成SQL
+- 如果联系人不存在，只生成 schedule 操作，不生成 contact 操作
+- 日期格式: YYYY-MM-DD
+- 明天 = {tomorrow}
+- 后天 = {day_after_tomorrow}
+
+**示例1: 清晰匹配**
+用户: "明天联系Bill哥"
+联系人列表中有: "Bill 丁"
+→ matched_contact: "Bill 丁", confidence: 0.95, ambiguous: false
+→ operations: [INSERT schedule, UPDATE contacts]
+
+**示例2: 歧义**
+用户: "明天联系Bill"
+联系人列表中有: "Bill 丁", "Bill Zhang"
+→ ambiguous: true, alternatives: ["Bill 丁", "Bill Zhang"]
+→ disambiguation_question: "您指的是Bill 丁还是Bill Zhang?"
+→ operations: [] (等待用户确认)
+
+**示例3: 关系引用**
+用户: "联系Zoe妈妈"
+联系人列表中有: "Zoe", "李女士 (Zoe的母亲)"
+→ matched_contact: "李女士", confidence: 0.90
+
+**示例4: 未找到**
+用户: "明天联系张三"
+联系人列表中没有张三
+→ matched_contact: null, confidence: 0.0
+→ operations: [INSERT schedule] (不生成contact update)
 '''
         messages = [
             {"role": "system", "content": system_prompt},
@@ -230,13 +285,40 @@ class MultiAgentChatService:
             response = self.client.chat.completions.create(
                 model=self.model,
                 messages=messages,
-                temperature=0,  # SQL生成用0温度确保准确性
+                temperature=0.1,  # 低温度确保准确性
                 response_format={"type": "json_object"}
             )
             result = json.loads(response.choices[0].message.content)
             return result
         except Exception as e:
-            return {'error': f"统一Agent出错: {e}"}
+            return {'error': f"智能Agent出错: {e}"}
+
+    # --- 歧义处理方法 ---
+    def _handle_disambiguation(self, intent_result: Dict, user_input: str) -> Optional[Dict]:
+        """
+        处理歧义情况 - 如果需要用户确认，返回歧义信息
+        """
+        if not intent_result.get('ambiguous'):
+            return None
+        
+        question = intent_result.get('disambiguation_question', '请确认您指的是哪一位？')
+        alternatives = []
+        
+        for entity in intent_result.get('mentioned_entities', []):
+            if entity.get('alternatives'):
+                alternatives.extend(entity['alternatives'])
+        
+        # 格式化确认消息
+        clarification = f"{question}\n\n"
+        for i, alt in enumerate(alternatives, 1):
+            clarification += f"{i}. {alt}\n"
+        
+        return {
+            "needs_clarification": True,
+            "message": clarification,
+            "alternatives": alternatives,
+            "pending_operations": intent_result.get('operations', [])
+        }
 
     # --- 优化: 并行执行SQL任务 ---
     def _execute_operations_parallel(self, operations: List[Dict]) -> List[Dict]:
@@ -409,10 +491,10 @@ class MultiAgentChatService:
         except Exception as e:
             yield f"抱歉，生成回复时出错了: {e}"
 
-    # --- 流式处理主入口 ---
+    # --- 流式处理主入口 (支持歧义处理) ---
     def process_message_stream(self, user_input: str):
         """
-        流式处理用户消息
+        流式处理用户消息 - 支持智能歧义处理
         生成器函数，逐步yield进度事件
         """
         # 发送开始事件
@@ -421,10 +503,10 @@ class MultiAgentChatService:
             'data': {'message': '开始处理您的请求...', 'icon': '🚀', 'progress': 0}
         }
         
-        # 阶段1: 分析意图
+        # 阶段1: 智能分析意图
         yield {
             'type': 'analyzing',
-            'data': {'message': '正在分析您的意图...', 'icon': '🎯', 'progress': 10}
+            'data': {'message': '智能分析中...', 'icon': '🎯', 'progress': 10}
         }
         
         unified_result = self._unified_agent(user_input)
@@ -436,9 +518,34 @@ class MultiAgentChatService:
             }
             return
         
+        # 检查是否需要歧义处理
+        disambiguation = self._handle_disambiguation(unified_result, user_input)
+        
+        if disambiguation:
+            # 需要用户确认，暂停执行
+            yield {
+                'type': 'generating',
+                'data': {'message': '需要确认...', 'icon': '❓', 'progress': 50}
+            }
+            
+            # 流式输出确认问题
+            clarification_text = disambiguation['message']
+            for i in range(0, len(clarification_text), 10):
+                yield {
+                    'type': 'content_chunk',
+                    'data': {'content': clarification_text[i:i+10]}
+                }
+            
+            yield {
+                'type': 'complete',
+                'data': {'message': '等待确认', 'icon': '⏸️', 'progress': 100}
+            }
+            return
+        
+        # 没有歧义，继续正常流程
         yield {
             'type': 'analyzed',
-            'data': {'message': '意图分析完成', 'icon': '✅', 'progress': 30}
+            'data': {'message': '分析完成', 'icon': '✅', 'progress': 30}
         }
         
         operations = unified_result.get('operations', [])
@@ -539,21 +646,26 @@ class MultiAgentChatService:
             'data': {'message': '完成', 'icon': '🎉', 'progress': 100}
         }
 
-    # --- Main Processing Logic (优化版) ---
+    # --- Main Processing Logic (智能版) ---
     def process_message(self, user_input: str) -> str:
         """
-        处理用户消息的主入口 - 优化版
-        最多2次API调用：统一Agent + 对话Agent
+        处理用户消息的主入口 - 智能版
+        支持歧义处理，最多2次API调用：智能Agent + 对话Agent
         """
         progress_steps = []
         
-        # ========== 第1次调用：统一Agent（分析+生成SQL）==========
+        # ========== 第1次调用：智能Agent（分析+生成SQL）==========
         progress_steps.append("🎯 Analyzing")
         
         unified_result = self._unified_agent(user_input)
         
         if 'error' in unified_result:
             return f"❌ Error: {unified_result['error']}"
+        
+        # 检查是否需要歧义处理
+        disambiguation = self._handle_disambiguation(unified_result, user_input)
+        if disambiguation:
+            return f"❓ 需要确认: {disambiguation['message']}"
         
         progress_steps[-1] = "✅ Analyzed"
         
