@@ -1,25 +1,12 @@
-INFO:     Started server process [3284588]
+INFO:     Started server process [3336239]
 INFO:     Waiting for application startup.
 INFO:     Application startup complete.
 INFO:     Uvicorn running on http://0.0.0.0:8515 (Press CTRL+C to quit)
-INFO:     127.0.0.1:39116 - "GET /api/contacts?username=zhiangni@163.com HTTP/1.1" 200 OK
-INFO:     127.0.0.1:39124 - "GET /api/chat/history?username=zhiangni@163.com HTTP/1.1" 200 OK
-INFO:     127.0.0.1:49164 - "GET /api/chat/stream?username=zhiangni%40163.com&message=%E6%98%8E%E5%A4%A9%E8%81%94%E7%B3%BB%E4%B8%80%E4%B8%8B%E7%8E%8B%E5%86%A0 HTTP/1.1" 200 OK
-INFO:     127.0.0.1:33404 - "GET /api/chat/stream?username=zhiangni%40163.com&message=%E6%98%AF%E7%9A%84%EF%BC%8C%E5%B8%AE%E6%88%91%E6%9F%A5%E6%89%BE HTTP/1.1" 200 OK
-INFO:     127.0.0.1:54260 - "GET /api/chat/stream?username=zhiangni%40163.com&message=%E6%98%AF%E7%9A%84%EF%BC%8C%E5%B8%AE%E6%88%91%E6%9F%A5%E6%89%BE HTTP/1.1" 200 OK
-INFO:     127.0.0.1:35584 - "GET /api/health HTTP/1.1" 200 OK
-INFO:     127.0.0.1:49658 - "GET /api/health HTTP/1.1" 200 OK
-INFO:     127.0.0.1:49670 - "POST /api/auth/login HTTP/1.1" 401 Unauthorized
-INFO:     127.0.0.1:49676 - "GET /api/contacts?username=mingxiu HTTP/1.1" 200 OK
-INFO:     127.0.0.1:49686 - "POST /api/chat?username=mingxiu HTTP/1.1" 200 OK
-INFO:     127.0.0.1:51286 - "POST /api/chat?username=mingxiu HTTP/1.1" 200 OK
-INFO:     127.0.0.1:51292 - "POST /api/chat?username=mingxiu HTTP/1.1" 200 OK
-INFO:     127.0.0.1:51544 - "GET /api/chat/stream?username=mingxiu&message=%E6%98%8E%E5%A4%A9%E8%81%94%E7%B3%BBHarry HTTP/1.1" 200 OK
-INFO:     127.0.0.1:57190 - "POST /api/auth/login HTTP/1.1" 401 Unauthorized
-INFO:     127.0.0.1:39820 - "POST /api/auth/login HTTP/1.1" 200 OK
-INFO:     127.0.0.1:59792 - "GET /api/health HTTP/1.1" 200 OK
-INFO:     127.0.0.1:38682 - "GET /api/contacts?username=zhiangni@163.com HTTP/1.1" 200 OK
-INFO:     127.0.0.1:37564 - "GET /api/chat/history?username=zhiangni@163.com HTTP/1.1" 200 OK
-INFO:     127.0.0.1:55604 - "GET /api/chat/stream?username=zhiangni%40163.com&message=%E6%88%91%E6%98%8E%E5%A4%A9%E5%BA%94%E8%AF%A5%E8%81%94%E7%B3%BB%E4%B8%80%E4%B8%8Bbill%E5%93%A5 HTTP/1.1" 200 OK
-INFO:     127.0.0.1:53990 - "GET /api/chat/stream?username=zhiangni%40163.com&message=%E5%90%8E%E5%A4%A9%E6%88%91%E8%A6%81%E6%89%BEiris%20%E8%81%8A%E4%B8%80%E4%B8%8B%E5%A5%B9%E7%9A%84%E8%AE%BA%E6%96%87 HTTP/1.1" 200 OK
-INFO:     127.0.0.1:57274 - "GET /api/contacts?username=zhiangni@163.com HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49558 - "GET /api/contacts?username=zhiangni@163.com HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49560 - "GET /api/chat/history?username=zhiangni@163.com HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59948 - "PUT /api/contacts/48?username=zhiangni@163.com HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59952 - "GET /api/contacts?username=zhiangni@163.com HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47048 - "PUT /api/contacts/57?username=zhiangni@163.com HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47064 - "GET /api/contacts?username=zhiangni@163.com HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35278 - "GET /api/chat/stream?username=zhiangni%40163.com&message=%E4%B8%8B%E5%91%A8%E8%A6%81%E8%81%94%E7%B3%BB%E4%B8%80%E4%B8%8Bphillip HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35796 - "GET /api/chat/stream?username=zhiangni%40163.com&message=2 HTTP/1.1" 200 OK

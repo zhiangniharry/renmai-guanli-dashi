@@ -208,10 +208,12 @@ class MultiAgentChatService:
    - 模糊匹配: "老王" 可能指 "王经理" 或 "王总"
    - 使用联系人列表中的准确名称进行匹配
 
-2. **歧义处理智能**
-   - 如果有多个匹配 (如两个Bill)，设置 ambiguous: true
-   - 返回所有可能的匹配供用户选择
-   - 不要猜测，让用户确认
+2. **歧义处理智能 (关键改进)**
+   - **同名检测**: 如果联系人列表中有多个同名联系人，必须设置 ambiguous: true
+   - **精确匹配优先**: 如果用户说"Iris"，列表中有"Iris"和"Iris LZY"，优先匹配"Iris"
+   - **关系区分**: 如果用户说"Iris"，列表中有"Iris (同事)"和"Iris (朋友)"，需要询问
+   - **不要猜测**: 当有多个可能匹配时，让用户确认，不要自动选择
+   - **返回所有选项**: 在alternatives中列出所有可能的匹配
 
 3. **联动操作智能**
    - 自动识别: "明天联系X" 需要 schedule + contact 两个操作
@@ -245,11 +247,13 @@ class MultiAgentChatService:
 }}
 
 **关键规则:**
-- 如果联系人名称不确定，设置 ambiguous: true，不生成SQL
-- 如果联系人不存在，只生成 schedule 操作，不生成 contact 操作
-- 日期格式: YYYY-MM-DD
-- 明天 = {tomorrow}
-- 后天 = {day_after_tomorrow}
+- **同名歧义规则**: 如果联系人列表中有多个同名联系人，必须设置 ambiguous: true
+- **不要自动选择**: 即使一个匹配看起来更相关，也不要猜测，让用户确认
+- **如果联系人名称不确定，设置 ambiguous: true，不生成SQL**
+- **如果联系人不存在，只生成 schedule 操作，不生成 contact 操作**
+- **日期格式: YYYY-MM-DD**
+- **明天 = {tomorrow}**
+- **后天 = {day_after_tomorrow}**
 
 **示例1: 清晰匹配**
 用户: "明天联系Bill哥"
@@ -257,11 +261,11 @@ class MultiAgentChatService:
 → matched_contact: "Bill 丁", confidence: 0.95, ambiguous: false
 → operations: [INSERT schedule, UPDATE contacts]
 
-**示例2: 歧义**
-用户: "明天联系Bill"
-联系人列表中有: "Bill 丁", "Bill Zhang"
-→ ambiguous: true, alternatives: ["Bill 丁", "Bill Zhang"]
-→ disambiguation_question: "您指的是Bill 丁还是Bill Zhang?"
+**示例2: 同名歧义 (关键示例)**
+用户: "后天我要找Iris聊一下她的论文"
+联系人列表中有: "Iris LZY", "Iris 雷"
+→ ambiguous: true, alternatives: ["Iris LZY", "Iris 雷"]
+→ disambiguation_question: "您指的是Iris LZY还是Iris 雷?"
 → operations: [] (等待用户确认)
 
 **示例3: 关系引用**
@@ -274,6 +278,12 @@ class MultiAgentChatService:
 联系人列表中没有张三
 → matched_contact: null, confidence: 0.0
 → operations: [INSERT schedule] (不生成contact update)
+
+**示例5: 部分匹配歧义**
+用户: "联系王经理"
+联系人列表中有: "王经理 (销售)", "王经理 (技术)"
+→ ambiguous: true, alternatives: ["王经理 (销售)", "王经理 (技术)"]
+→ disambiguation_question: "您指的是销售部的王经理还是技术部的王经理?"
 '''
         messages = [
             {"role": "system", "content": system_prompt},
