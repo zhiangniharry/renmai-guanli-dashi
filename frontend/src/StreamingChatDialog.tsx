@@ -82,6 +82,7 @@ export default function StreamingChatDialog({
   });
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const eventSourceRef = useRef<EventSource | null>(null);
+  const completedRef = useRef<boolean>(false);
   const fs = fontSizeClasses[fontSize];
 
   const scrollToBottom = () => {
@@ -125,6 +126,7 @@ export default function StreamingChatDialog({
     setInput('');
     setMessages(prev => [...prev, { role: 'user', content: userMessage }]);
     setLoading(true);
+    completedRef.current = false;
 
     let accumulatedContent = '';
     let assistantMessageIndex = -1;
@@ -181,6 +183,7 @@ export default function StreamingChatDialog({
             break;
           
           case 'complete':
+            completedRef.current = true;
             setStreamProgress({
               stage: '完成',
               icon: '✅',
@@ -212,10 +215,12 @@ export default function StreamingChatDialog({
 
       eventSource.onerror = (error) => {
         console.error('SSE Error:', error);
-        setMessages(prev => [...prev, { 
-          role: 'assistant', 
-          content: '❌ 连接错误，请重试' 
-        }]);
+        if (!completedRef.current) {
+          setMessages(prev => [...prev, {
+            role: 'assistant',
+            content: '❌ 连接错误，请重试'
+          }]);
+        }
         setLoading(false);
         setStreamProgress({ stage: '', icon: '', progress: 0, taskName: '', taskIndex: 0, totalTasks: 0 });
         eventSource.close();
