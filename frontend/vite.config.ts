@@ -3,12 +3,23 @@ import react from '@vitejs/plugin-react'
 
 export default defineConfig({
   plugins: [react()],
-  preview: { allowedHosts: true },
+  preview: {
+    allowedHosts: true,
+    proxy: {
+      '/api': {
+        target: 'http://localhost:8515',
+        changeOrigin: true,
+        // Keep /api prefix as backend expects it
+        rewrite: (path) => path,
+      },
+    },
+  },
   server: {
     proxy: {
       '/api': {
-        target: 'http://localhost:8510',
+        target: 'http://localhost:8515',
         changeOrigin: true,
+        rewrite: (path) => path,
       },
     },
   },

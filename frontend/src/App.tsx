@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import StreamingChatDialog from './StreamingChatDialog';
 
 // ==================== Types ====================
 interface User {
@@ -12,9 +13,11 @@ interface Contact {
   name: string;
   relation: string;
   last_contact: string;
-  next_contact: string;
+  next_contact: string | null;
   chat_history: string;
-  notes: string;
+  notes: string | null;
+  next_action_plan?: string | null;
+  group_name?: string;
 }
 
 interface Schedule {
@@ -23,7 +26,7 @@ interface Schedule {
   content: string;
   priority: string;
   status: string;
-  repeat_type: string;
+  repeat_type: string | null;
 }
 
 interface ChatMessage {
@@ -287,13 +290,13 @@ function AuthPage({ onLogin, darkMode, setDarkMode, fontSize, onBack, onHome }: 
 
     try {
       if (isLogin) {
-        const data = await api('/api/auth/login', {
+        const data = await api('/auth/login', {
           method: 'POST',
           body: JSON.stringify({ username, password }),
         });
         onLogin({ username: data.username, token: data.token, is_admin: data.is_admin });
       } else {
-        await api('/api/auth/register', {
+        await api('/auth/register', {
           method: 'POST',
           body: JSON.stringify({ username, password }),
         });
@@ -611,7 +614,7 @@ function Dashboard({ user, onLogout, onHome, darkMode, setDarkMode, fontSize, se
 
       {/* Chat Dialog */}
       {chatOpen && (
-        <ChatDialog
+        <StreamingChatDialog
           user={user}
           darkMode={darkMode}
           fontSize={fontSize}
@@ -651,7 +654,7 @@ function ChatDialog({ user, darkMode, fontSize, minimized, onMinimize, onClose, 
   useEffect(() => {
     const loadHistory = async () => {
       try {
-        const data = await api(`/api/chat/history?username=${user.username}`);
+        const data = await api(`/chat/history?username=${user.username}`);
         if (data.success && data.messages) {
           setMessages(data.messages);
         }
@@ -672,7 +675,7 @@ function ChatDialog({ user, darkMode, fontSize, minimized, onMinimize, onClose, 
   const clearHistory = async () => {
     if (!confirm('确定要清空所有聊天记录吗？')) return;
     try {
-      await api(`/api/chat/history?username=${user.username}`, { method: 'DELETE' });
+      await api(`/chat/history?username=${user.username}`, { method: 'DELETE' });
       setMessages([]);
     } catch (err) {
       console.error('Failed to clear history:', err);
@@ -694,7 +697,7 @@ function ChatDialog({ user, darkMode, fontSize, minimized, onMinimize, onClose, 
     setLoading(true);
 
     try {
-      const data = await api(`/api/chat?username=${user.username}`, {
+      const data = await api(`/chat?username=${user.username}`, {
         method: 'POST',
         body: JSON.stringify({ message: userMessage }),
       });
@@ -879,7 +882,7 @@ function ChatDialog({ user, darkMode, fontSize, minimized, onMinimize, onClose, 
 }
 
 // ==================== Chat Panel ====================
-function ChatPanel({ user, darkMode, fontSize }: { user: User; darkMode: boolean; fontSize: FontSize }) {
+function ChatPanel({ user, darkMode, fontSize, onDataUpdated }: { user: User; darkMode: boolean; fontSize: FontSize; onDataUpdated?: (type: 'contacts' | 'schedule' | 'all') => void }) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
@@ -895,7 +898,7 @@ function ChatPanel({ user, darkMode, fontSize }: { user: User; darkMode: boolean
   useEffect(() => {
     const loadHistory = async () => {
       try {
-        const data = await api(`/api/chat/history?username=${user.username}`);
+        const data = await api(`/chat/history?username=${user.username}`);
         if (data.success && data.messages) {
           setMessages(data.messages);
         }
@@ -916,7 +919,7 @@ function ChatPanel({ user, darkMode, fontSize }: { user: User; darkMode: boolean
   const clearHistory = async () => {
     if (!confirm('确定要清空所有聊天记录吗？')) return;
     try {
-      await api(`/api/chat/history?username=${user.username}`, { method: 'DELETE' });
+      await api(`/chat/history?username=${user.username}`, { method: 'DELETE' });
       setMessages([]);
     } catch (err) {
       console.error('Failed to clear history:', err);
@@ -933,7 +936,7 @@ function ChatPanel({ user, darkMode, fontSize }: { user: User; darkMode: boolean
     setLoading(true);
 
     try {
-      const data = await api(`/api/chat?username=${user.username}`, {
+      const data = await api(`/chat?username=${user.username}`, {
         method: 'POST',
         body: JSON.stringify({ message: userMessage }),
       });
@@ -1079,7 +1082,7 @@ function ContactsPanel({ user, darkMode, fontSize }: { user: User; darkMode: boo
 
   const fetchContacts = async () => {
     try {
-      const data = await api(`/api/contacts?username=${user.username}`);
+      const data = await api(`/contacts?username=${user.username}`);
       setContacts(data.contacts);
     } catch (err) {
       console.error(err);
@@ -1093,23 +1096,27 @@ function ContactsPanel({ user, darkMode, fontSize }: { user: User; darkMode: boo
   }, []);
 
   const filteredContacts = contacts.filter(c => {
-    const matchesSearch = c.name.toLowerCase().includes(search.toLowerCase()) ||
-      (c.relation && c.relation.toLowerCase().includes(search.toLowerCase()));
-    const matchesGroup = selectedGroup === 'all' || c.relation === selectedGroup;
+    const nameMatch = c.name.toLowerCase().includes(search.toLowerCase());
+    const relationMatch = c.relation ? c.relation.toLowerCase().includes(search.toLowerCase()) : false;
+    const matchesSearch = nameMatch || relationMatch;
+    
+    const matchesGroup = selectedGroup === 'all' ||
+      (c.relation || '') === selectedGroup ||
+      (!c.relation && selectedGroup === '未分组');
     return matchesSearch && matchesGroup;
   });
 
-  const groups = [...new Set(contacts.map(c => c.relation).filter(Boolean))];
+  const groups = [...new Set(contacts.map(c => c.relation || '未分组').filter(Boolean))];
 
   const handleSave = async (contact: Contact) => {
     try {
       if (contact.id) {
-        await api(`/api/contacts/${contact.id}?username=${user.username}`, {
+        await api(`/contacts/${contact.id}?username=${user.username}`, {
           method: 'PUT',
           body: JSON.stringify(contact),
         });
       } else {
-        await api(`/api/contacts?username=${user.username}`, {
+        await api(`/contacts?username=${user.username}`, {
           method: 'POST',
           body: JSON.stringify(contact),
         });
@@ -1125,7 +1132,7 @@ function ContactsPanel({ user, darkMode, fontSize }: { user: User; darkMode: boo
   const handleDelete = async (id: number) => {
     if (!confirm('Are you sure you want to delete this contact?')) return;
     try {
-      await api(`/api/contacts/${id}?username=${user.username}`, { method: 'DELETE' });
+      await api(`/contacts/${id}?username=${user.username}`, { method: 'DELETE' });
       fetchContacts();
     } catch (err) {
       console.error(err);
@@ -1206,8 +1213,8 @@ function ContactsPanel({ user, darkMode, fontSize }: { user: User; darkMode: boo
                   </button>
                 </div>
                 <div className={`${fs.base} space-y-1 ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
-                  {contact.last_contact && <p>上次联系: {contact.last_contact}</p>}
-                  {contact.next_contact && <p>下次联系: {contact.next_contact}</p>}
+                  {contact.last_contact && contact.last_contact.trim() && <p>上次联系: {contact.last_contact}</p>}
+                  {contact.next_contact && typeof contact.next_contact === 'string' && contact.next_contact.trim() && <p>下次联系: {contact.next_contact}</p>}
                 </div>
               </div>
             ))}
@@ -1305,8 +1312,8 @@ function ContactModal({ contact, darkMode, fontSize, onSave, onClose }: { contac
                 </label>
                 <input
                   type="date"
-                  value={form.next_contact}
-                  onChange={(e) => setForm({ ...form, next_contact: e.target.value })}
+                  value={form.next_contact || ''}
+                  onChange={(e) => setForm({ ...form, next_contact: e.target.value || null })}
                   className={`w-full px-3 py-2 sm:px-4 sm:py-3 rounded-xl border ${fs.sm} ${darkMode ? 'bg-gray-800 border-gray-700 text-white' : 'bg-gray-50 border-gray-200'}`}
                 />
               </div>
@@ -1335,8 +1342,8 @@ function ContactModal({ contact, darkMode, fontSize, onSave, onClose }: { contac
                 备注 / 行动计划
               </label>
               <textarea
-                value={form.notes}
-                onChange={(e) => setForm({ ...form, notes: e.target.value })}
+                value={form.notes || ''}
+                onChange={(e) => setForm({ ...form, notes: e.target.value || null })}
                 placeholder="附加备注、下一步行动计划、提醒..."
                 rows={2}
                 className={`w-full px-3 py-2 sm:px-4 sm:py-3 rounded-xl border ${fs.sm} ${darkMode ? 'bg-gray-800 border-gray-700 text-white' : 'bg-gray-50 border-gray-200'}`}
@@ -1350,7 +1357,15 @@ function ContactModal({ contact, darkMode, fontSize, onSave, onClose }: { contac
               取消
             </button>
             <button
-              onClick={() => onSave(form)}
+              onClick={() => {
+                // Convert null values to empty strings for backend compatibility
+                const dataToSave = {
+                  ...form,
+                  next_contact: form.next_contact || '',
+                  notes: form.notes || ''
+                };
+                onSave(dataToSave);
+              }}
               disabled={!form.name}
               className={`flex-1 py-2.5 sm:py-3 rounded-xl font-semibold ${fs.sm} bg-gradient-to-r from-indigo-500 to-purple-500 text-white disabled:opacity-50`}
             >
@@ -1427,7 +1442,7 @@ function SchedulePanel({ user, darkMode, fontSize }: { user: User; darkMode: boo
 
   const fetchContacts = async () => {
     try {
-      const data = await api(`/api/contacts?username=${user.username}`);
+      const data = await api(`/contacts?username=${user.username}`);
       setContacts(data.contacts);
     } catch (err) {
       console.error(err);
@@ -1437,7 +1452,7 @@ function SchedulePanel({ user, darkMode, fontSize }: { user: User; darkMode: boo
   const fetchSchedules = async () => {
     try {
       // Fetch all schedules and filter on frontend for better control
-      const data = await api(`/api/schedule?username=${user.username}&days=365`);
+      const data = await api(`/schedule?username=${user.username}&days=365`);
       setSchedules(data.schedules);
     } catch (err) {
       console.error(err);
@@ -1549,7 +1564,7 @@ function SchedulePanel({ user, darkMode, fontSize }: { user: User; darkMode: boo
     } else {
       // Complete normally
       try {
-        await api(`/api/schedule/${id}/complete?username=${user.username}`, { method: 'POST' });
+        await api(`/schedule/${id}/complete?username=${user.username}`, { method: 'POST' });
         fetchSchedules();
       } catch (err) {
         console.error(err);
@@ -1572,7 +1587,7 @@ function SchedulePanel({ user, darkMode, fontSize }: { user: User; darkMode: boo
         params.append('next_contact_date', interactionData.nextContactDate);
       }
       
-      await api(`/api/schedule/${interactionModal.scheduleId}/complete?${params.toString()}`, {
+      await api(`/schedule/${interactionModal.scheduleId}/complete?${params.toString()}`, {
         method: 'POST',
       });
       setInteractionModal({ show: false, scheduleId: null, contactName: '', taskContent: '' });
@@ -1594,7 +1609,7 @@ function SchedulePanel({ user, darkMode, fontSize }: { user: User; darkMode: boo
         next_action_plan: '',
       });
       
-      await api(`/api/schedule/${interactionModal.scheduleId}/complete?${params.toString()}`, { 
+      await api(`/schedule/${interactionModal.scheduleId}/complete?${params.toString()}`, { 
         method: 'POST',
       });
       setInteractionModal({ show: false, scheduleId: null, contactName: '', taskContent: '' });
@@ -1616,7 +1631,7 @@ function SchedulePanel({ user, darkMode, fontSize }: { user: User; darkMode: boo
   const handleDelete = async (id: number) => {
     if (!confirm('Delete this task?')) return;
     try {
-      await api(`/api/schedule/${id}?username=${user.username}`, { method: 'DELETE' });
+      await api(`/schedule/${id}?username=${user.username}`, { method: 'DELETE' });
       fetchSchedules();
     } catch (err) {
       console.error(err);
@@ -1626,12 +1641,12 @@ function SchedulePanel({ user, darkMode, fontSize }: { user: User; darkMode: boo
   const handleSave = async (schedule: Schedule) => {
     try {
       if (schedule.id) {
-        await api(`/api/schedule/${schedule.id}?username=${user.username}`, {
+        await api(`/schedule/${schedule.id}?username=${user.username}`, {
           method: 'PUT',
           body: JSON.stringify(schedule),
         });
       } else {
-        await api(`/api/schedule?username=${user.username}`, {
+        await api(`/schedule?username=${user.username}`, {
           method: 'POST',
           body: JSON.stringify(schedule),
         });
@@ -1732,7 +1747,7 @@ function SchedulePanel({ user, darkMode, fontSize }: { user: User; darkMode: boo
                         <span className={`px-2 py-0.5 rounded-full ${fs.base} text-white bg-gradient-to-r ${priorityColors[schedule.priority] || 'from-gray-500 to-gray-600'}`}>
                           {schedule.priority}
                         </span>
-                        {schedule.repeat_type !== 'none' && (
+                        {schedule.repeat_type && schedule.repeat_type.toLowerCase() !== 'none' && (
                           <span className={`${fs.base} ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>🔄 {schedule.repeat_type}</span>
                         )}
                         {isOverdue && <span className={`${fs.base} text-red-400`}>⚠️ 逾期</span>}
@@ -1871,7 +1886,10 @@ function SchedulePanel({ user, darkMode, fontSize }: { user: User; darkMode: boo
 
 // ==================== Schedule Modal ====================
 function ScheduleModal({ schedule, darkMode, fontSize, onSave, onClose }: { schedule: Schedule | null; darkMode: boolean; fontSize: FontSize; onSave: (s: Schedule) => void; onClose: () => void }) {
-  const [form, setForm] = useState<Schedule>(schedule || {
+  const [form, setForm] = useState<Schedule>(schedule ? {
+    ...schedule,
+    repeat_type: schedule.repeat_type || 'none'
+  } : {
     date: new Date().toISOString().split('T')[0],
     content: '',
     priority: 'Medium',
@@ -1910,8 +1928,8 @@ function ScheduleModal({ schedule, darkMode, fontSize, onSave, onClose }: { sche
               <option value="Low">低优先级</option>
             </select>
             <select
-              value={form.repeat_type}
-              onChange={(e) => setForm({ ...form, repeat_type: e.target.value })}
+              value={form.repeat_type || 'none'}
+              onChange={(e) => setForm({ ...form, repeat_type: e.target.value === 'none' ? '' : e.target.value })}
               className={`px-4 py-3 rounded-xl border ${fs.sm} ${darkMode ? 'bg-gray-800 border-gray-700 text-white' : 'bg-gray-50 border-gray-200'}`}
             >
               <option value="none">不重复</option>
@@ -1927,7 +1945,14 @@ function ScheduleModal({ schedule, darkMode, fontSize, onSave, onClose }: { sche
             取消
           </button>
           <button
-            onClick={() => onSave(form)}
+            onClick={() => {
+              // Convert 'none' to empty string for backend compatibility
+              const dataToSave = {
+                ...form,
+                repeat_type: form.repeat_type === 'none' ? '' : form.repeat_type
+              };
+              onSave(dataToSave);
+            }}
             disabled={!form.content}
             className={`flex-1 py-3 rounded-xl font-semibold ${fs.sm} bg-gradient-to-r from-indigo-500 to-purple-500 text-white disabled:opacity-50`}
           >
@@ -1950,8 +1975,8 @@ function AdminPanel({ user, darkMode, fontSize }: { user: User; darkMode: boolea
     const fetchData = async () => {
       try {
         const [statsData, usersData] = await Promise.all([
-          api(`/api/admin/stats?username=${user.username}`),
-          api(`/api/admin/users?username=${user.username}`),
+          api(`/admin/stats?username=${user.username}`),
+          api(`/admin/users?username=${user.username}`),
         ]);
         setStats(statsData);
         setUsers(usersData.users);

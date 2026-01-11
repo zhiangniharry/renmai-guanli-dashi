@@ -369,6 +369,176 @@ class MultiAgentChatService:
         
         return False
 
+    # --- 流式对话Agent ---
+    def _conversation_agent_stream(self, user_input: str, execution_log: str):
+        """对话Agent - 流式生成友好回复"""
+        system_prompt = '''你是一位资深的人际关系管理大师，擅长帮助用户维护和发展人脉关系。
+
+你的职责是：
+1. 总结系统刚才为用户完成的所有操作和查询结果。
+2. 用温暖、专业的语气与用户对话。
+3. 如果合适，给出人际关系维护的建议或引导下一步操作。
+
+风格要求：亲切但专业、简洁明了、主动引导。
+'''
+        user_content = f'''用户的原始请求是: "{user_input}"
+
+系统已经执行了以下操作，并取得了如下结果：
+{execution_log}
+
+现在，请根据以上所有信息，生成一个友好、清晰、专业的回复给用户。
+注意：如果查询结果中有具体数据，请准确地告诉用户。
+'''
+        messages = [
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": user_content}
+        ]
+        
+        try:
+            response = self.client.chat.completions.create(
+                model=self.model,
+                messages=messages,
+                temperature=self.temperature,
+                max_tokens=1500,
+                stream=True  # 启用流式
+            )
+            
+            for chunk in response:
+                if chunk.choices[0].delta.content:
+                    yield chunk.choices[0].delta.content
+        except Exception as e:
+            yield f"抱歉，生成回复时出错了: {e}"
+
+    # --- 流式处理主入口 ---
+    def process_message_stream(self, user_input: str):
+        """
+        流式处理用户消息
+        生成器函数，逐步yield进度事件
+        """
+        # 发送开始事件
+        yield {
+            'type': 'start',
+            'data': {'message': '开始处理您的请求...', 'icon': '🚀', 'progress': 0}
+        }
+        
+        # 阶段1: 分析意图
+        yield {
+            'type': 'analyzing',
+            'data': {'message': '正在分析您的意图...', 'icon': '🎯', 'progress': 10}
+        }
+        
+        unified_result = self._unified_agent(user_input)
+        
+        if 'error' in unified_result:
+            yield {
+                'type': 'error',
+                'data': {'error': unified_result['error'], 'icon': '❌'}
+            }
+            return
+        
+        yield {
+            'type': 'analyzed',
+            'data': {'message': '意图分析完成', 'icon': '✅', 'progress': 30}
+        }
+        
+        operations = unified_result.get('operations', [])
+        
+        if not operations:
+            # 无需数据库操作，直接生成回复
+            yield {
+                'type': 'generating',
+                'data': {'message': '正在生成回复...', 'icon': '💬', 'progress': 50}
+            }
+            
+            for chunk in self._conversation_agent_stream(user_input, "用户的问题不需要查询数据库，请直接友好地回复。"):
+                yield {
+                    'type': 'content_chunk',
+                    'data': {'content': chunk}
+                }
+            
+            yield {
+                'type': 'complete',
+                'data': {'message': '完成', 'icon': '✅', 'progress': 100}
+            }
+            return
+        
+        # 阶段2: 执行SQL任务
+        total_tasks = len(operations)
+        yield {
+            'type': 'executing',
+            'data': {
+                'message': f'正在执行 {total_tasks} 个任务...',
+                'icon': '⚙️',
+                'progress': 40,
+                'totalTasks': total_tasks
+            }
+        }
+        
+        results = []
+        for idx, op in enumerate(operations):
+            # 发送任务进度
+            yield {
+                'type': 'task_progress',
+                'data': {
+                    'taskName': op['summary'],
+                    'taskIndex': idx + 1,
+                    'totalTasks': total_tasks,
+                    'icon': '🔄',
+                    'progress': 40 + int((idx / total_tasks) * 30)
+                }
+            }
+            
+            # 执行SQL
+            exec_result = self._execute_sql(op['sql'], op['query_type'], op['table'])
+            results.append({
+                'summary': op['summary'],
+                'table': op['table'],
+                'query_type': op['query_type'],
+                'result': exec_result
+            })
+            
+            # 任务完成
+            yield {
+                'type': 'task_complete',
+                'data': {
+                    'taskName': op['summary'],
+                    'taskIndex': idx + 1,
+                    'success': exec_result['success'],
+                    'icon': '✅' if exec_result['success'] else '❌'
+                }
+            }
+        
+        # 阶段3: 生成友好回复
+        yield {
+            'type': 'generating',
+            'data': {'message': '正在生成回复...', 'icon': '💬', 'progress': 75}
+        }
+        
+        # 构建执行日志
+        execution_log = []
+        for r in results:
+            if r['result']['success']:
+                if r['query_type'] == 'read' and r['result']['data']:
+                    df = pd.DataFrame(r['result']['data'])
+                    execution_log.append(f"{r['summary']}\n查询结果:\n{df.to_string()}")
+                else:
+                    execution_log.append(f"{r['summary']} - 成功")
+            else:
+                execution_log.append(f"{r['summary']} - 失败: {r['result']['error']}")
+        
+        # 流式输出回复内容
+        for chunk in self._conversation_agent_stream(user_input, "\n".join(execution_log)):
+            yield {
+                'type': 'content_chunk',
+                'data': {'content': chunk}
+            }
+        
+        # 完成
+        yield {
+            'type': 'complete',
+            'data': {'message': '完成', 'icon': '🎉', 'progress': 100}
+        }
+
     # --- Main Processing Logic (优化版) ---
     def process_message(self, user_input: str) -> str:
         """

@@ -8,7 +8,7 @@ import os
 from fastapi import FastAPI, HTTPException, Depends, status, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import HTMLResponse, FileResponse
+from fastapi.responses import HTMLResponse, FileResponse, StreamingResponse
 from pydantic import BaseModel
 from typing import Optional, List, Dict, Any
 from datetime import datetime, timedelta
@@ -639,6 +639,52 @@ async def chat(username: str, message: ChatMessage):
         return {"success": True, "response": response}
     except Exception as e:
         return {"success": False, "error": str(e)}
+
+@app.get("/api/chat/stream")
+async def chat_stream(username: str, message: str):
+    """
+    流式聊天端点 - 使用 Server-Sent Events (SSE)
+    """
+    db_path = get_user_db_path(username)
+    history_path = get_chat_history_path(username)
+    
+    async def event_generator():
+        accumulated_content = ""
+        try:
+            # 保存用户消息
+            save_chat_message(username, "user", message)
+            
+            chat_service = MultiAgentChatService(db_path, history_path)
+            
+            # 流式处理消息
+            for event in chat_service.process_message_stream(message):
+                # 累积内容用于保存
+                if event['type'] == 'content_chunk':
+                    accumulated_content += event['data'].get('content', '')
+                
+                # SSE 格式: data: {json}\n\n
+                yield f"data: {json.dumps(event, ensure_ascii=False)}\n\n"
+            
+            # 保存完整的 AI 回复
+            if accumulated_content:
+                save_chat_message(username, "assistant", accumulated_content)
+            
+        except Exception as e:
+            error_event = {
+                'type': 'error',
+                'data': {'error': str(e), 'icon': '❌'}
+            }
+            yield f"data: {json.dumps(error_event, ensure_ascii=False)}\n\n"
+    
+    return StreamingResponse(
+        event_generator(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "Connection": "keep-alive",
+            "X-Accel-Buffering": "no"
+        }
+    )
 
 # ==================== Stats APIs (Admin) ====================
 @app.get("/api/admin/stats")
