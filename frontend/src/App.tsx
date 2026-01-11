@@ -40,7 +40,7 @@ const fontSizeClasses: Record<FontSize, { base: string; sm: string; lg: string; 
 };
 
 // ==================== API Helper ====================
-const API_BASE = "http://49.235.104.253:8515";
+const API_BASE = "/api";
 
 async function api(endpoint: string, options: RequestInit = {}) {
   const response = await fetch(`${API_BASE}${endpoint}`, {
