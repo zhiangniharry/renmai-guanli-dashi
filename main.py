@@ -59,6 +59,48 @@ def init_db():
     ''')
     conn.commit()
     conn.close()
+    
+    # 迁移数据库，添加邮箱相关字段
+    migrate_users_table()
+
+def migrate_users_table():
+    """添加邮箱验证相关字段到 users 表"""
+    conn = get_db()
+    cursor = conn.cursor()
+    
+    # 检查字段是否存在，不存在则添加
+    try:
+        cursor.execute("ALTER TABLE users ADD COLUMN email TEXT")
+    except sqlite3.OperationalError:
+        pass  # 字段已存在
+    
+    try:
+        cursor.execute("ALTER TABLE users ADD COLUMN email_verified INTEGER DEFAULT 0")
+    except sqlite3.OperationalError:
+        pass
+    
+    try:
+        cursor.execute("ALTER TABLE users ADD COLUMN verification_token TEXT")
+    except sqlite3.OperationalError:
+        pass
+    
+    try:
+        cursor.execute("ALTER TABLE users ADD COLUMN verification_expires TEXT")
+    except sqlite3.OperationalError:
+        pass
+    
+    try:
+        cursor.execute("ALTER TABLE users ADD COLUMN reset_token TEXT")
+    except sqlite3.OperationalError:
+        pass
+    
+    try:
+        cursor.execute("ALTER TABLE users ADD COLUMN reset_expires TEXT")
+    except sqlite3.OperationalError:
+        pass
+    
+    conn.commit()
+    conn.close()
 
 init_db()
 
@@ -70,6 +112,24 @@ class UserLogin(BaseModel):
 class UserRegister(BaseModel):
     username: str
     password: str
+
+class UserRegisterWithEmail(BaseModel):
+    username: str
+    password: str
+    email: str
+
+class VerifyEmail(BaseModel):
+    token: str
+
+class ForgotPassword(BaseModel):
+    email: str
+
+class ResetPassword(BaseModel):
+    token: str
+    new_password: str
+
+class UpdateEmail(BaseModel):
+    email: str
 
 class Contact(BaseModel):
     name: str
@@ -120,6 +180,96 @@ def verify_token(token: str) -> Optional[str]:
     if result:
         return result['username']
     return None
+
+# ==================== Email Helpers ====================
+import resend
+resend.api_key = "re_LN19Hn13_K27EHzJ1xtMXfrmrT8JQftaT"
+
+def send_verification_email(to_email: str, token: str):
+    """发送邮箱验证邮件"""
+    verify_url = f"http://49.235.104.253:8515/api/auth/verify-email?token={token}"
+    try:
+        resend.Emails.send({
+            "from": "noreply@relationshipmaster.top",
+            "to": to_email,
+            "subject": "验证您的邮箱 - 人脉管理大师",
+            "html": f"""
+            <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e0e0e0; border-radius: 10px;">
+                <div style="text-align: center; margin-bottom: 30px;">
+                    <h1 style="color: #6366f1; margin: 0;">人脉管理大师</h1>
+                    <p style="color: #6b7280; margin-top: 5px;">AI-Powered Relationship Management</p>
+                </div>
+                
+                <h2 style="color: #374151;">欢迎注册人脉管理大师！</h2>
+                <p style="color: #4b5563; line-height: 1.6;">
+                    请点击下面的按钮验证您的邮箱地址，以完成注册流程。
+                </p>
+                
+                <div style="text-align: center; margin: 40px 0;">
+                    <a href="{verify_url}" style="display: inline-block; background: linear-gradient(135deg, #6366f1, #8b5cf6); color: white; padding: 14px 32px; text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 16px;">
+                        验证邮箱地址
+                    </a>
+                </div>
+                
+                <p style="color: #6b7280; font-size: 14px; line-height: 1.5;">
+                    如果按钮无法点击，您也可以复制以下链接到浏览器地址栏：<br>
+                    <a href="{verify_url}" style="color: #6366f1; word-break: break-all;">{verify_url}</a>
+                </p>
+                
+                <div style="margin-top: 40px; padding-top: 20px; border-top: 1px solid #e5e7eb; color: #9ca3af; font-size: 12px;">
+                    <p>此链接将在24小时后失效。</p>
+                    <p>如果您没有注册人脉管理大师，请忽略此邮件。</p>
+                </div>
+            </div>
+            """
+        })
+        return True
+    except Exception as e:
+        print(f"发送验证邮件失败: {e}")
+        return False
+
+def send_reset_password_email(to_email: str, token: str):
+    """发送重置密码邮件"""
+    reset_url = f"http://49.235.104.253:8515/reset-password?token={token}"
+    try:
+        resend.Emails.send({
+            "from": "noreply@relationshipmaster.top",
+            "to": to_email,
+            "subject": "重置密码 - 人脉管理大师",
+            "html": f"""
+            <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e0e0e0; border-radius: 10px;">
+                <div style="text-align: center; margin-bottom: 30px;">
+                    <h1 style="color: #6366f1; margin: 0;">人脉管理大师</h1>
+                    <p style="color: #6b7280; margin-top: 5px;">AI-Powered Relationship Management</p>
+                </div>
+                
+                <h2 style="color: #374151;">重置您的密码</h2>
+                <p style="color: #4b5563; line-height: 1.6;">
+                    我们收到了您重置密码的请求。请点击下面的按钮设置新密码。
+                </p>
+                
+                <div style="text-align: center; margin: 40px 0;">
+                    <a href="{reset_url}" style="display: inline-block; background: linear-gradient(135deg, #6366f1, #8b5cf6); color: white; padding: 14px 32px; text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 16px;">
+                        重置密码
+                    </a>
+                </div>
+                
+                <p style="color: #6b7280; font-size: 14px; line-height: 1.5;">
+                    如果按钮无法点击，您也可以复制以下链接到浏览器地址栏：<br>
+                    <a href="{reset_url}" style="color: #6366f1; word-break: break-all;">{reset_url}</a>
+                </p>
+                
+                <div style="margin-top: 40px; padding-top: 20px; border-top: 1px solid #e5e7eb; color: #9ca3af; font-size: 12px;">
+                    <p>此链接将在1小时后失效。</p>
+                    <p>如果您没有请求重置密码，请忽略此邮件。</p>
+                </div>
+            </div>
+            """
+        })
+        return True
+    except Exception as e:
+        print(f"发送重置密码邮件失败: {e}")
+        return False
 
 # ==================== User Database Helpers ====================
 def get_user_db_path(username: str) -> str:
@@ -180,34 +330,51 @@ async def login(user: UserLogin):
     conn = get_db()
     cursor = conn.cursor()
     password_hash = hash_password(user.password)
+    
+    # 支持用户名或邮箱登录
     cursor.execute(
-        "SELECT * FROM users WHERE username = ? AND password_hash = ?",
-        (user.username, password_hash)
+        "SELECT * FROM users WHERE (username = ? OR email = ?) AND password_hash = ?",
+        (user.username, user.username, password_hash)
     )
     result = cursor.fetchone()
     
     if result:
+        username = result['username']
+        has_email = 'email' in result.keys() and result['email']
+        email_verified = bool(result['email_verified']) if 'email_verified' in result.keys() else False
+        
+        # 新用户（有邮箱但未验证）不允许登录
+        if has_email and not email_verified:
+            conn.close()
+            raise HTTPException(
+                status_code=403,
+                detail="请先验证您的邮箱后再登录。验证邮件已发送到您的邮箱，请查收。"
+            )
+        
         # Update last login
         cursor.execute(
             "UPDATE users SET last_login = ? WHERE username = ?",
-            (datetime.now().isoformat(), user.username)
+            (datetime.now().isoformat(), username)
         )
         conn.commit()
         conn.close()
         
         # Initialize user database
-        init_user_db(user.username)
+        init_user_db(username)
         
         token = secrets.token_hex(32)
         return {
             "success": True,
             "token": token,
-            "username": user.username,
-            "is_admin": result['is_admin']
+            "username": username,
+            "is_admin": result['is_admin'],
+            "email": result['email'] if has_email else None,
+            "email_verified": email_verified,
+            "needs_email_binding": not has_email  # 老用户没有邮箱，需要绑定
         }
     
     conn.close()
-    raise HTTPException(status_code=401, detail="Invalid credentials")
+    raise HTTPException(status_code=401, detail="用户名/邮箱或密码错误")
 
 @app.post("/api/auth/register")
 async def register(user: UserRegister):
@@ -233,6 +400,587 @@ async def register(user: UserRegister):
     init_user_db(user.username)
     
     return {"success": True, "message": "Registration successful"}
+
+@app.post("/api/auth/register-with-email")
+async def register_with_email(user: UserRegisterWithEmail):
+    """新用户注册（需要邮箱验证）"""
+    conn = get_db()
+    cursor = conn.cursor()
+    
+    # 检查用户名是否已存在
+    cursor.execute("SELECT * FROM users WHERE username = ?", (user.username,))
+    if cursor.fetchone():
+        conn.close()
+        raise HTTPException(status_code=400, detail="Username already exists")
+    
+    # 检查邮箱是否已被使用
+    cursor.execute("SELECT * FROM users WHERE email = ?", (user.email,))
+    if cursor.fetchone():
+        conn.close()
+        raise HTTPException(status_code=400, detail="Email already registered")
+    
+    # 创建用户（邮箱未验证状态）
+    password_hash = hash_password(user.password)
+    verification_token = secrets.token_urlsafe(32)
+    verification_expires = (datetime.now() + timedelta(hours=24)).isoformat()
+    
+    cursor.execute(
+        """INSERT INTO users (username, password_hash, email, email_verified, verification_token, verification_expires)
+           VALUES (?, ?, ?, 0, ?, ?)""",
+        (user.username, password_hash, user.email, verification_token, verification_expires)
+    )
+    conn.commit()
+    conn.close()
+    
+    # 发送验证邮件
+    send_verification_email(user.email, verification_token)
+    
+    # 初始化用户数据库
+    init_user_db(user.username)
+    
+    return {
+        "success": True,
+        "message": "Registration successful. Please check your email to verify your account.",
+        "email": user.email
+    }
+
+@app.get("/api/auth/verify-email")
+async def verify_email(token: str):
+    """验证邮箱"""
+    conn = get_db()
+    cursor = conn.cursor()
+    
+    cursor.execute(
+        "SELECT * FROM users WHERE verification_token = ? AND verification_expires > ?",
+        (token, datetime.now().isoformat())
+    )
+    result = cursor.fetchone()
+    
+    if not result:
+        conn.close()
+        raise HTTPException(status_code=400, detail="Invalid or expired verification token")
+    
+    # 更新用户状态为已验证
+    cursor.execute(
+        "UPDATE users SET email_verified = 1, verification_token = NULL, verification_expires = NULL WHERE id = ?",
+        (result['id'],)
+    )
+    conn.commit()
+    conn.close()
+    
+    # 返回HTML页面，显示验证成功
+    html_content = """
+    <!DOCTYPE html>
+    <html lang="zh-CN">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>邮箱验证成功 - 人脉管理大师</title>
+        <style>
+            body {
+                font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                min-height: 100vh;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                margin: 0;
+                padding: 20px;
+            }
+            .container {
+                background: white;
+                border-radius: 20px;
+                padding: 40px;
+                text-align: center;
+                box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+                max-width: 500px;
+                width: 100%;
+            }
+            .success-icon {
+                font-size: 80px;
+                margin-bottom: 20px;
+            }
+            h1 {
+                color: #10b981;
+                margin-bottom: 10px;
+            }
+            p {
+                color: #6b7280;
+                line-height: 1.6;
+                margin-bottom: 30px;
+            }
+            .button {
+                display: inline-block;
+                background: linear-gradient(135deg, #6366f1, #8b5cf6);
+                color: white;
+                padding: 14px 32px;
+                text-decoration: none;
+                border-radius: 10px;
+                font-weight: bold;
+                font-size: 16px;
+                transition: transform 0.2s, box-shadow 0.2s;
+            }
+            .button:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 10px 25px rgba(99, 102, 241, 0.4);
+            }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <div class="success-icon">✅</div>
+            <h1>邮箱验证成功！</h1>
+            <p>您的邮箱地址已成功验证。现在您可以登录并使用人脉管理大师的所有功能了。</p>
+            <a href="/" class="button">前往登录</a>
+        </div>
+    </body>
+    </html>
+    """
+    
+    return HTMLResponse(content=html_content)
+
+@app.post("/api/auth/forgot-password")
+async def forgot_password(data: ForgotPassword):
+    """忘记密码 - 发送重置邮件"""
+    conn = get_db()
+    cursor = conn.cursor()
+    
+    cursor.execute("SELECT * FROM users WHERE email = ?", (data.email,))
+    result = cursor.fetchone()
+    
+    if not result:
+        conn.close()
+        raise HTTPException(status_code=404, detail="Email not found")
+    
+    # 生成重置token
+    reset_token = secrets.token_urlsafe(32)
+    reset_expires = (datetime.now() + timedelta(hours=1)).isoformat()
+    
+    cursor.execute(
+        "UPDATE users SET reset_token = ?, reset_expires = ? WHERE id = ?",
+        (reset_token, reset_expires, result['id'])
+    )
+    conn.commit()
+    conn.close()
+    
+    # 发送重置邮件
+    send_reset_password_email(data.email, reset_token)
+    
+    return {
+        "success": True,
+        "message": "Password reset email sent. Please check your inbox."
+    }
+
+@app.get("/reset-password")
+async def show_reset_password_page(token: str):
+    """显示重置密码页面"""
+    conn = get_db()
+    cursor = conn.cursor()
+    
+    cursor.execute(
+        "SELECT * FROM users WHERE reset_token = ? AND reset_expires > ?",
+        (token, datetime.now().isoformat())
+    )
+    result = cursor.fetchone()
+    conn.close()
+    
+    if not result:
+        # 返回错误页面
+        html_content = """
+        <!DOCTYPE html>
+        <html lang="zh-CN">
+        <head>
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <title>重置链接无效 - 人脉管理大师</title>
+            <style>
+                body {
+                    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+                    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                    min-height: 100vh;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    margin: 0;
+                    padding: 20px;
+                }
+                .container {
+                    background: white;
+                    border-radius: 20px;
+                    padding: 40px;
+                    text-align: center;
+                    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+                    max-width: 500px;
+                    width: 100%;
+                }
+                .error-icon {
+                    font-size: 80px;
+                    margin-bottom: 20px;
+                    color: #ef4444;
+                }
+                h1 {
+                    color: #ef4444;
+                    margin-bottom: 10px;
+                }
+                p {
+                    color: #6b7280;
+                    line-height: 1.6;
+                    margin-bottom: 30px;
+                }
+                .button {
+                    display: inline-block;
+                    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+                    color: white;
+                    padding: 14px 32px;
+                    text-decoration: none;
+                    border-radius: 10px;
+                    font-weight: bold;
+                    font-size: 16px;
+                    transition: transform 0.2s, box-shadow 0.2s;
+                }
+                .button:hover {
+                    transform: translateY(-2px);
+                    box-shadow: 0 10px 25px rgba(99, 102, 241, 0.4);
+                }
+            </style>
+        </head>
+        <body>
+            <div class="container">
+                <div class="error-icon">❌</div>
+                <h1>重置链接无效或已过期</h1>
+                <p>此重置密码链接已失效。请重新请求密码重置邮件。</p>
+                <a href="/" class="button">返回登录</a>
+            </div>
+        </body>
+        </html>
+        """
+        return HTMLResponse(content=html_content)
+    
+    # 返回重置密码表单页面
+    html_content = f"""
+    <!DOCTYPE html>
+    <html lang="zh-CN">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>重置密码 - 人脉管理大师</title>
+        <style>
+            body {{
+                font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                min-height: 100vh;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                margin: 0;
+                padding: 20px;
+            }}
+            .container {{
+                background: white;
+                border-radius: 20px;
+                padding: 40px;
+                text-align: center;
+                box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+                max-width: 500px;
+                width: 100%;
+            }}
+            .logo {{
+                font-size: 48px;
+                margin-bottom: 20px;
+            }}
+            h1 {{
+                color: #374151;
+                margin-bottom: 10px;
+            }}
+            p {{
+                color: #6b7280;
+                line-height: 1.6;
+                margin-bottom: 30px;
+            }}
+            .form-group {{
+                margin-bottom: 20px;
+                text-align: left;
+            }}
+            label {{
+                display: block;
+                margin-bottom: 8px;
+                color: #374151;
+                font-weight: 500;
+            }}
+            input {{
+                width: 100%;
+                padding: 12px 16px;
+                border: 2px solid #e5e7eb;
+                border-radius: 10px;
+                font-size: 16px;
+                transition: border-color 0.2s;
+                box-sizing: border-box;
+            }}
+            input:focus {{
+                outline: none;
+                border-color: #6366f1;
+            }}
+            .button {{
+                display: inline-block;
+                background: linear-gradient(135deg, #6366f1, #8b5cf6);
+                color: white;
+                padding: 14px 32px;
+                text-decoration: none;
+                border-radius: 10px;
+                font-weight: bold;
+                font-size: 16px;
+                border: none;
+                cursor: pointer;
+                transition: transform 0.2s, box-shadow 0.2s;
+                width: 100%;
+                margin-top: 10px;
+            }}
+            .button:hover {{
+                transform: translateY(-2px);
+                box-shadow: 0 10px 25px rgba(99, 102, 241, 0.4);
+            }}
+            .button:disabled {{
+                opacity: 0.6;
+                cursor: not-allowed;
+            }}
+            .message {{
+                padding: 15px;
+                border-radius: 10px;
+                margin-bottom: 20px;
+                display: none;
+            }}
+            .success {{
+                background-color: #d1fae5;
+                color: #065f46;
+                border: 1px solid #a7f3d0;
+            }}
+            .error {{
+                background-color: #fee2e2;
+                color: #991b1b;
+                border: 1px solid #fecaca;
+            }}
+            .back-link {{
+                display: block;
+                margin-top: 20px;
+                color: #6366f1;
+                text-decoration: none;
+            }}
+            .back-link:hover {{
+                text-decoration: underline;
+            }}
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <div class="logo">🔐</div>
+            <h1>重置密码</h1>
+            <p id="status-message">请为账户 <strong>{result['username']}</strong> 设置新密码</p>
+            
+            <div id="success-message" class="message success" style="display: none;">
+                密码重置成功！您现在可以使用新密码登录。
+            </div>
+            
+            <div id="error-message" class="message error" style="display: none;">
+                重置链接无效或已过期。请重新请求密码重置。
+            </div>
+            
+            <form id="reset-form">
+                <div class="form-group">
+                    <label for="new-password">新密码</label>
+                    <input type="password" id="new-password" required minlength="6" placeholder="请输入新密码">
+                </div>
+                
+                <div class="form-group">
+                    <label for="confirm-password">确认密码</label>
+                    <input type="password" id="confirm-password" required minlength="6" placeholder="请再次输入新密码">
+                </div>
+                
+                <button type="submit" class="button" id="submit-btn">重置密码</button>
+            </form>
+            
+            <a href="/" class="back-link" id="back-link" style="display: none;">返回登录</a>
+        </div>
+
+        <script>
+            const token = "{token}";
+            
+            document.getElementById('reset-form').addEventListener('submit', async function(e) {{
+                e.preventDefault();
+                
+                const newPassword = document.getElementById('new-password').value;
+                const confirmPassword = document.getElementById('confirm-password').value;
+                
+                // 验证密码
+                if (newPassword !== confirmPassword) {{
+                    alert('两次输入的密码不一致，请重新输入。');
+                    return;
+                }}
+                
+                if (newPassword.length < 6) {{
+                    alert('密码长度至少为6个字符。');
+                    return;
+                }}
+                
+                // 禁用提交按钮
+                const submitBtn = document.getElementById('submit-btn');
+                submitBtn.disabled = true;
+                submitBtn.textContent = '正在重置...';
+                
+                try {{
+                    const response = await fetch('/api/auth/reset-password', {{
+                        method: 'POST',
+                        headers: {{
+                            'Content-Type': 'application/json'
+                        }},
+                        body: JSON.stringify({{
+                            token: token,
+                            new_password: newPassword
+                        }})
+                    }});
+                    
+                    const result = await response.json();
+                    
+                    if (result.success) {{
+                        // 显示成功消息
+                        document.getElementById('success-message').style.display = 'block';
+                        document.getElementById('error-message').style.display = 'none';
+                        document.getElementById('reset-form').style.display = 'none';
+                        document.getElementById('status-message').style.display = 'none';
+                        document.getElementById('back-link').style.display = 'block';
+                    }} else {{
+                        // 显示错误消息
+                        document.getElementById('error-message').style.display = 'block';
+                        document.getElementById('error-message').textContent = result.detail || '密码重置失败，请重试。';
+                        submitBtn.disabled = false;
+                        submitBtn.textContent = '重置密码';
+                    }}
+                }} catch (error) {{
+                    console.error('重置密码失败:', error);
+                    document.getElementById('error-message').style.display = 'block';
+                    document.getElementById('error-message').textContent = '网络错误，请检查连接后重试。';
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = '重置密码';
+                }}
+            }});
+        </script>
+    </body>
+    </html>
+    """
+    return HTMLResponse(content=html_content)
+
+@app.post("/api/auth/reset-password")
+async def reset_password(data: ResetPassword):
+    """重置密码"""
+    conn = get_db()
+    cursor = conn.cursor()
+    
+    cursor.execute(
+        "SELECT * FROM users WHERE reset_token = ? AND reset_expires > ?",
+        (data.token, datetime.now().isoformat())
+    )
+    result = cursor.fetchone()
+    
+    if not result:
+        conn.close()
+        raise HTTPException(status_code=400, detail="Invalid or expired reset token")
+    
+    # 更新密码
+    new_password_hash = hash_password(data.new_password)
+    cursor.execute(
+        "UPDATE users SET password_hash = ?, reset_token = NULL, reset_expires = NULL WHERE id = ?",
+        (new_password_hash, result['id'])
+    )
+    conn.commit()
+    conn.close()
+    
+    return {
+        "success": True,
+        "message": "Password reset successful. You can now login with your new password."
+    }
+
+@app.post("/api/auth/update-email")
+async def update_email(username: str, data: UpdateEmail):
+    """现有用户绑定邮箱"""
+    conn = get_db()
+    cursor = conn.cursor()
+    
+    # 检查邮箱是否已被使用
+    cursor.execute("SELECT * FROM users WHERE email = ? AND username != ?", (data.email, username))
+    if cursor.fetchone():
+        conn.close()
+        raise HTTPException(status_code=400, detail="Email already registered")
+    
+    # 生成验证token
+    verification_token = secrets.token_urlsafe(32)
+    verification_expires = (datetime.now() + timedelta(hours=24)).isoformat()
+    
+    cursor.execute(
+        """UPDATE users SET email = ?, email_verified = 0, verification_token = ?, verification_expires = ?
+           WHERE username = ?""",
+        (data.email, verification_token, verification_expires, username)
+    )
+    conn.commit()
+    conn.close()
+    
+    # 发送验证邮件
+    send_verification_email(data.email, verification_token)
+    
+    return {
+        "success": True,
+        "message": "Email updated. Please check your email to verify your new email address."
+    }
+
+@app.post("/api/auth/resend-verification")
+async def resend_verification(data: ForgotPassword):
+    """重新发送验证邮件"""
+    conn = get_db()
+    cursor = conn.cursor()
+    
+    cursor.execute("SELECT * FROM users WHERE email = ?", (data.email,))
+    result = cursor.fetchone()
+    
+    if not result:
+        conn.close()
+        raise HTTPException(status_code=404, detail="邮箱未注册")
+    
+    if result['email_verified']:
+        conn.close()
+        return {"success": True, "message": "邮箱已验证，无需重新发送"}
+    
+    # 生成新的验证token
+    verification_token = secrets.token_urlsafe(32)
+    verification_expires = (datetime.now() + timedelta(hours=24)).isoformat()
+    
+    cursor.execute(
+        "UPDATE users SET verification_token = ?, verification_expires = ? WHERE id = ?",
+        (verification_token, verification_expires, result['id'])
+    )
+    conn.commit()
+    conn.close()
+    
+    # 发送验证邮件
+    send_verification_email(data.email, verification_token)
+    
+    return {"success": True, "message": "验证邮件已重新发送，请查收"}
+
+@app.get("/api/auth/check-email-status")
+async def check_email_status(username: str):
+    """检查用户邮箱状态"""
+    conn = get_db()
+    cursor = conn.cursor()
+    
+    cursor.execute("SELECT email, email_verified FROM users WHERE username = ?", (username,))
+    result = cursor.fetchone()
+    conn.close()
+    
+    if not result:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    return {
+        "has_email": bool(result['email']),
+        "email_verified": bool(result.get('email_verified', 0)),
+        "email": result['email']
+    }
 
 # ==================== Contacts APIs ====================
 @app.get("/api/contacts")

@@ -1,11 +1,14 @@
 import React, { useState, useEffect, useRef } from 'react';
 import StreamingChatDialog from './StreamingChatDialog';
+import EmailVerificationPage from './EmailVerificationPage';
 
 // ==================== Types ====================
 interface User {
   username: string;
   token: string;
   is_admin: boolean;
+  email?: string;
+  email_verified?: boolean;
 }
 
 interface Contact {
@@ -73,6 +76,7 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [darkMode, setDarkMode] = useState(true);
   const [showLanding, setShowLanding] = useState(true);
+  const [showEmailVerification, setShowEmailVerification] = useState(false);
   const [fontSize, setFontSize] = useState<FontSize>(() => {
     const saved = localStorage.getItem("fontSize");
     return (saved as FontSize) || "small";
@@ -114,6 +118,11 @@ export default function App() {
     setUser(userData);
     localStorage.setItem("user", JSON.stringify(userData));
     setShowLanding(false);
+    
+    // 检查用户是否有邮箱，如果没有或未验证，可以提示
+    if (!userData.email || !userData.email_verified) {
+      console.log('用户邮箱状态:', { email: userData.email, verified: userData.email_verified });
+    }
   };
 
   const handleLogout = () => {
@@ -141,30 +150,42 @@ export default function App() {
 
   return (
     <div className={`min-h-screen transition-colors duration-300 ${darkMode ? "bg-gray-950 text-white" : "bg-gray-50 text-gray-900"}`}>
-      {showLanding ? (
-        <LandingPage 
-          onGetStarted={handleGetStarted} 
-          darkMode={darkMode} 
-          setDarkMode={setDarkMode} 
+      {showEmailVerification ? (
+        <EmailVerificationPage
+          darkMode={darkMode}
+          fontSize={fontSize}
+          onBack={() => setShowEmailVerification(false)}
+          onHome={() => {
+            setShowEmailVerification(false);
+            setShowLanding(true);
+          }}
+        />
+      ) : showLanding ? (
+        <LandingPage
+          onGetStarted={handleGetStarted}
+          darkMode={darkMode}
+          setDarkMode={setDarkMode}
         />
       ) : user ? (
-        <Dashboard 
-          user={user} 
-          onLogout={handleLogout} 
-          onHome={handleHome} 
-          darkMode={darkMode} 
-          setDarkMode={setDarkMode} 
-          fontSize={fontSize} 
-          setFontSize={setFontSize} 
+        <Dashboard
+          user={user}
+          onLogout={handleLogout}
+          onHome={handleHome}
+          darkMode={darkMode}
+          setDarkMode={setDarkMode}
+          fontSize={fontSize}
+          setFontSize={setFontSize}
+          onShowEmailVerification={() => setShowEmailVerification(true)}
         />
       ) : (
-        <AuthPage 
-          onLogin={handleLogin} 
-          darkMode={darkMode} 
-          setDarkMode={setDarkMode} 
-          fontSize={fontSize} 
+        <AuthPage
+          onLogin={handleLogin}
+          darkMode={darkMode}
+          setDarkMode={setDarkMode}
+          fontSize={fontSize}
           onBack={() => { console.log('onBack called'); setShowLanding(true); }}
-          onHome={handleHome} 
+          onHome={handleHome}
+          onShowEmailVerification={() => setShowEmailVerification(true)}
         />
       )}
     </div>
@@ -302,12 +323,17 @@ function LandingPage({ onGetStarted, darkMode, }: { onGetStarted: () => void; da
   );
 }
 // ==================== Auth Page ====================
-function AuthPage({ onLogin, darkMode, setDarkMode, fontSize, onBack, onHome }: { onLogin: (user: User) => void; darkMode: boolean; setDarkMode: (v: boolean) => void; fontSize: FontSize; onBack: () => void; onHome: () => void }) {
+function AuthPage({ onLogin, darkMode, setDarkMode, fontSize, onBack, onHome, onShowEmailVerification }: { onLogin: (user: User) => void; darkMode: boolean; setDarkMode: (v: boolean) => void; fontSize: FontSize; onBack: () => void; onHome: () => void; onShowEmailVerification: () => void }) {
   const [isLogin, setIsLogin] = useState(true);
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [email, setEmail] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [showForgotPassword, setShowForgotPassword] = useState(false);
+  const [forgotPasswordEmail, setForgotPasswordEmail] = useState('');
+  const [forgotPasswordLoading, setForgotPasswordLoading] = useState(false);
+  const [forgotPasswordSuccess, setForgotPasswordSuccess] = useState(false);
   const fs = fontSizeClasses[fontSize];
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -321,19 +347,57 @@ function AuthPage({ onLogin, darkMode, setDarkMode, fontSize, onBack, onHome }: 
           method: 'POST',
           body: JSON.stringify({ username, password }),
         });
-        onLogin({ username: data.username, token: data.token, is_admin: data.is_admin });
+        onLogin({
+          username: data.username,
+          token: data.token,
+          is_admin: data.is_admin,
+          email: data.email,
+          email_verified: data.email_verified
+        });
       } else {
-        await api('/auth/register', {
+        // 新用户注册，需要邮箱
+        if (!email.trim()) {
+          throw new Error('请填写邮箱地址');
+        }
+        const data = await api('/auth/register-with-email', {
           method: 'POST',
-          body: JSON.stringify({ username, password }),
+          body: JSON.stringify({ username, password, email }),
         });
         setIsLogin(true);
-        setError('Registration successful! Please login.');
+        setError('注册成功！请检查您的邮箱以完成验证。');
+        // 清空表单
+        setUsername('');
+        setPassword('');
+        setEmail('');
       }
     } catch (err: any) {
       setError(err.message);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleForgotPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!forgotPasswordEmail.trim()) {
+      setError('请填写邮箱地址');
+      return;
+    }
+
+    setForgotPasswordLoading(true);
+    setError('');
+
+    try {
+      await api('/auth/forgot-password', {
+        method: 'POST',
+        body: JSON.stringify({ email: forgotPasswordEmail }),
+      });
+      setForgotPasswordSuccess(true);
+      setError('密码重置邮件已发送，请检查您的邮箱。');
+    } catch (err: any) {
+      setError(err.message);
+    } finally {
+      setForgotPasswordLoading(false);
     }
   };
 
@@ -423,49 +487,147 @@ function AuthPage({ onLogin, darkMode, setDarkMode, fontSize, onBack, onHome }: 
             </button>
           </div>
 
-          {/* Form */}
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <label className={`block ${fs.sm} font-medium mb-2 ${darkMode ? 'text-gray-300' : 'text-gray-700'}`}>
-                用户名
-              </label>
-              <input
-                type="text"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                className={`w-full px-4 py-3 rounded-xl border transition-all duration-300 focus:ring-2 focus:ring-indigo-500 focus:border-transparent ${fs.sm} ${darkMode ? 'bg-gray-800 border-gray-700 text-white' : 'bg-gray-50 border-gray-200'}`}
-                placeholder="请输入用户名"
-                required
-              />
-            </div>
-            <div>
-              <label className={`block ${fs.sm} font-medium mb-2 ${darkMode ? 'text-gray-300' : 'text-gray-700'}`}>
-                密码
-              </label>
-              <input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className={`w-full px-4 py-3 rounded-xl border transition-all duration-300 focus:ring-2 focus:ring-indigo-500 focus:border-transparent ${fs.sm} ${darkMode ? 'bg-gray-800 border-gray-700 text-white' : 'bg-gray-50 border-gray-200'}`}
-                placeholder="请输入密码"
-                required
-              />
-            </div>
-
-            {error && (
-              <div className={`p-3 rounded-xl ${fs.sm} ${error.includes('successful') ? 'bg-green-500/20 text-green-400' : 'bg-red-500/20 text-red-400'}`}>
-                {error}
+          {/* Forgot Password Form */}
+          {showForgotPassword ? (
+            <div className="space-y-4">
+              <div className="text-center mb-4">
+                <h2 className={`${fs.lg} font-bold mb-2 ${darkMode ? 'text-white' : 'text-gray-900'}`}>忘记密码</h2>
+                <p className={`${fs.sm} ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+                  输入您的邮箱地址，我们将发送密码重置链接
+                </p>
               </div>
-            )}
 
-            <button
-              type="submit"
-              disabled={loading}
-              className={`w-full py-3 rounded-xl font-semibold bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 text-white shadow-lg hover:shadow-indigo-500/25 transition-all duration-300 hover:scale-[1.02] disabled:opacity-50 ${fs.sm}`}
-            >
-              {loading ? '加载中...' : isLogin ? '登录' : '创建账户'}
-            </button>
-          </form>
+              <form onSubmit={handleForgotPassword} className="space-y-4">
+                <div>
+                  <label className={`block ${fs.sm} font-medium mb-2 ${darkMode ? 'text-gray-300' : 'text-gray-700'}`}>
+                    邮箱地址
+                  </label>
+                  <input
+                    type="email"
+                    value={forgotPasswordEmail}
+                    onChange={(e) => setForgotPasswordEmail(e.target.value)}
+                    className={`w-full px-4 py-3 rounded-xl border transition-all duration-300 focus:ring-2 focus:ring-indigo-500 focus:border-transparent ${fs.sm} ${darkMode ? 'bg-gray-800 border-gray-700 text-white' : 'bg-gray-50 border-gray-200'}`}
+                    placeholder="请输入您的邮箱地址"
+                    required
+                  />
+                </div>
+
+                {error && (
+                  <div className={`p-3 rounded-xl ${fs.sm} ${error.includes('成功') || error.includes('发送') ? 'bg-green-500/20 text-green-400' : 'bg-red-500/20 text-red-400'}`}>
+                    {error}
+                  </div>
+                )}
+
+                <div className="space-y-3">
+                  <button
+                    type="submit"
+                    disabled={forgotPasswordLoading}
+                    className={`w-full py-3 rounded-xl font-semibold bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 text-white shadow-lg hover:shadow-indigo-500/25 transition-all duration-300 hover:scale-[1.02] disabled:opacity-50 ${fs.sm}`}
+                  >
+                    {forgotPasswordLoading ? '发送中...' : '发送重置链接'}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowForgotPassword(false);
+                      setError('');
+                      setForgotPasswordSuccess(false);
+                    }}
+                    className={`w-full py-3 rounded-xl font-semibold ${fs.sm} ${darkMode ? 'bg-gray-800 hover:bg-gray-700' : 'bg-gray-100 hover:bg-gray-200'} transition-all duration-300`}
+                  >
+                    返回登录
+                  </button>
+                </div>
+              </form>
+            </div>
+          ) : (
+            /* Login/Register Form */
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div>
+                <label className={`block ${fs.sm} font-medium mb-2 ${darkMode ? 'text-gray-300' : 'text-gray-700'}`}>
+                  {isLogin ? '用户名 / 邮箱' : '用户名'}
+                </label>
+                <input
+                  type="text"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  className={`w-full px-4 py-3 rounded-xl border transition-all duration-300 focus:ring-2 focus:ring-indigo-500 focus:border-transparent ${fs.sm} ${darkMode ? 'bg-gray-800 border-gray-700 text-white' : 'bg-gray-50 border-gray-200'}`}
+                  placeholder={isLogin ? '请输入用户名或邮箱' : '请输入用户名'}
+                  required
+                />
+              </div>
+
+              {!isLogin && (
+                <div>
+                  <label className={`block ${fs.sm} font-medium mb-2 ${darkMode ? 'text-gray-300' : 'text-gray-700'}`}>
+                    邮箱地址 *
+                  </label>
+                  <input
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className={`w-full px-4 py-3 rounded-xl border transition-all duration-300 focus:ring-2 focus:ring-indigo-500 focus:border-transparent ${fs.sm} ${darkMode ? 'bg-gray-800 border-gray-700 text-white' : 'bg-gray-50 border-gray-200'}`}
+                    placeholder="请输入邮箱地址"
+                    required={!isLogin}
+                  />
+                </div>
+              )}
+
+              <div>
+                <label className={`block ${fs.sm} font-medium mb-2 ${darkMode ? 'text-gray-300' : 'text-gray-700'}`}>
+                  密码
+                </label>
+                <input
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className={`w-full px-4 py-3 rounded-xl border transition-all duration-300 focus:ring-2 focus:ring-indigo-500 focus:border-transparent ${fs.sm} ${darkMode ? 'bg-gray-800 border-gray-700 text-white' : 'bg-gray-50 border-gray-200'}`}
+                  placeholder="请输入密码"
+                  required
+                />
+              </div>
+
+              {isLogin && (
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => setShowForgotPassword(true)}
+                    className={`${fs.base} text-indigo-400 hover:text-indigo-300 transition-colors`}
+                  >
+                    忘记密码？
+                  </button>
+                </div>
+              )}
+
+              {error && (
+                <div className={`p-3 rounded-xl ${fs.sm} ${error.includes('成功') || error.includes('发送') ? 'bg-green-500/20 text-green-400' : 'bg-red-500/20 text-red-400'}`}>
+                  {error}
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={loading}
+                className={`w-full py-3 rounded-xl font-semibold bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 text-white shadow-lg hover:shadow-indigo-500/25 transition-all duration-300 hover:scale-[1.02] disabled:opacity-50 ${fs.sm}`}
+              >
+                {loading ? '加载中...' : isLogin ? '登录' : '创建账户'}
+              </button>
+
+              {/* Email Verification Link */}
+              {isLogin && (
+                <div className="text-center">
+                  <button
+                    type="button"
+                    onClick={onShowEmailVerification}
+                    className={`${fs.base} text-indigo-400 hover:text-indigo-300 transition-colors`}
+                  >
+                    需要验证邮箱？
+                  </button>
+                </div>
+              )}
+            </form>
+          )}
         </div>
       </div>
     </div>
@@ -473,13 +635,35 @@ function AuthPage({ onLogin, darkMode, setDarkMode, fontSize, onBack, onHome }: 
 }
 
 // ==================== Dashboard ====================
-function Dashboard({ user, onLogout, onHome, darkMode, setDarkMode, fontSize, setFontSize }: { user: User; onLogout: () => void; onHome: () => void; darkMode: boolean; setDarkMode: (v: boolean) => void; fontSize: FontSize; setFontSize: (v: FontSize) => void }) {
+function Dashboard({ user, onLogout, onHome, darkMode, setDarkMode, fontSize, setFontSize, onShowEmailVerification }: { user: User; onLogout: () => void; onHome: () => void; darkMode: boolean; setDarkMode: (v: boolean) => void; fontSize: FontSize; setFontSize: (v: FontSize) => void; onShowEmailVerification: () => void }) {
   const [activeTab, setActiveTab] = useState<'contacts' | 'schedule' | 'admin'>('contacts');
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
   const [chatMinimized, setChatMinimized] = useState(false);
   const [refreshKey, setRefreshKey] = useState({ contacts: 0, schedule: 0 });
+  const [emailStatus, setEmailStatus] = useState({ email: user.email, verified: user.email_verified });
   const fs = fontSizeClasses[fontSize];
+
+  // 获取最新的邮箱状态
+  useEffect(() => {
+    const checkEmailStatus = async () => {
+      try {
+        const data = await api(`/auth/check-email-status?username=${user.username}`);
+        setEmailStatus({ email: data.email, verified: data.email_verified });
+        // 更新 localStorage 中的用户信息
+        const savedUser = localStorage.getItem('user');
+        if (savedUser) {
+          const userData = JSON.parse(savedUser);
+          userData.email = data.email;
+          userData.email_verified = data.email_verified;
+          localStorage.setItem('user', JSON.stringify(userData));
+        }
+      } catch (err) {
+        console.error('Failed to check email status:', err);
+      }
+    };
+    checkEmailStatus();
+  }, [user.username]);
 
   const tabs = [
     { id: 'contacts', label: '联系人', icon: '👥' },
@@ -540,6 +724,31 @@ function Dashboard({ user, onLogout, onHome, darkMode, setDarkMode, fontSize, se
                 <div className={`${fs.base} ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
                   {user.is_admin ? 'Administrator' : 'User'}
                 </div>
+                {/* Email Status */}
+                {emailStatus.email ? (
+                  <div className={`mt-1 flex items-center gap-1 ${fs.base} ${emailStatus.verified ? 'text-green-400' : 'text-yellow-400'}`}>
+                    <span>{emailStatus.verified ? '✅' : '⚠️'}</span>
+                    <span>{emailStatus.email}</span>
+                    {!emailStatus.verified && (
+                      <button
+                        onClick={onShowEmailVerification}
+                        className="text-indigo-400 hover:text-indigo-300 ml-1"
+                      >
+                        (验证)
+                      </button>
+                    )}
+                  </div>
+                ) : (
+                  <div className={`mt-1 ${fs.base} text-yellow-400`}>
+                    <button
+                      onClick={onShowEmailVerification}
+                      className="flex items-center gap-1 hover:text-yellow-300"
+                    >
+                      <span>⚠️</span>
+                      <span>未绑定邮箱</span>
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
             {/* Font Size Selector */}

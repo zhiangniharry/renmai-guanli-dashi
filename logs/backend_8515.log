@@ -1,9 +1,209 @@
-INFO:     Started server process [3963519]
+INFO:     Started server process [4187878]
 INFO:     Waiting for application startup.
 INFO:     Application startup complete.
 INFO:     Uvicorn running on http://0.0.0.0:8515 (Press CTRL+C to quit)
-INFO:     127.0.0.1:55454 - "POST /api/auth/login HTTP/1.1" 200 OK
-INFO:     127.0.0.1:55456 - "GET /api/contacts?username=zhiangni@163.com HTTP/1.1" 200 OK
-INFO:     127.0.0.1:60474 - "GET /api/chat/history?username=zhiangni@163.com HTTP/1.1" 200 OK
-INFO:     127.0.0.1:53746 - "GET /api/chat/history?username=zhiangni@163.com HTTP/1.1" 200 OK
-INFO:     127.0.0.1:38366 - "GET /api/contacts?username=zhiangni@163.com HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37004 - "POST /api/auth/forgot-password HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35210 - "POST /api/auth/forgot-password HTTP/1.1" 200 OK
+INFO:     36.21.228.3:17900 - "GET /reset-password?token=doJZwa51oZe9yr-lZ5PUUyYth3vPYE09aUhCom585S4 HTTP/1.1" 200 OK
+INFO:     36.21.228.3:17900 - "GET /favicon.ico HTTP/1.1" 200 OK
+INFO:     36.21.228.3:17902 - "GET / HTTP/1.1" 200 OK
+INFO:     36.21.228.3:17902 - "GET /assets/index-DmROkrnf.js HTTP/1.1" 200 OK
+INFO:     36.21.228.3:18024 - "GET /assets/index-DFWOuba2.css HTTP/1.1" 200 OK
+INFO:     36.21.228.3:17902 - "GET /favicon.ico HTTP/1.1" 206 Partial Content
+INFO:     36.21.228.3:17902 - "GET /favicon.ico HTTP/1.1" 206 Partial Content
+INFO:     36.21.228.3:18024 - "GET /favicon.ico HTTP/1.1" 206 Partial Content
+INFO:     36.21.228.3:18024 - "GET /favicon.ico HTTP/1.1" 206 Partial Content
+INFO:     36.21.228.3:18030 - "GET /reset-password?token=suHA7VjokcgsOWVk5MGltjf8odTFoi3aQyDPfUlqjOE HTTP/1.1" 200 OK
+INFO:     36.21.228.3:18030 - "GET /favicon.ico HTTP/1.1" 206 Partial Content
+INFO:     36.21.228.3:18030 - "GET /favicon.ico HTTP/1.1" 206 Partial Content
+INFO:     36.21.228.3:17790 - "POST /api/auth/reset-password HTTP/1.1" 200 OK
+INFO:     36.21.228.3:17790 - "GET / HTTP/1.1" 200 OK
+INFO:     36.21.228.3:17790 - "GET /assets/index-DFWOuba2.css HTTP/1.1" 200 OK
+INFO:     36.21.228.3:18035 - "GET /assets/index-DmROkrnf.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39988 - "POST /api/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39994 - "GET /api/contacts?username=zhiangni@163.com HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40008 - "GET /api/auth/check-email-status?username=zhiangni@163.com HTTP/1.1" 500 Internal Server Error
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "/root/test长袖善舞/venv/lib/python3.10/site-packages/uvicorn/protocols/http/h11_impl.py", line 410, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+  File "/root/test长袖善舞/venv/lib/python3.10/site-packages/uvicorn/middleware/proxy_headers.py", line 60, in __call__
+    return await self.app(scope, receive, send)
+  File "/root/test长袖善舞/venv/lib/python3.10/site-packages/fastapi/applications.py", line 1135, in __call__
+    await super().__call__(scope, receive, send)
+  File "/root/test长袖善舞/venv/lib/python3.10/site-packages/starlette/applications.py", line 107, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/root/test长袖善舞/venv/lib/python3.10/site-packages/starlette/middleware/errors.py", line 186, in __call__
+    raise exc
+  File "/root/test长袖善舞/venv/lib/python3.10/site-packages/starlette/middleware/errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File "/root/test长袖善舞/venv/lib/python3.10/site-packages/starlette/middleware/cors.py", line 85, in __call__
+    await self.app(scope, receive, send)
+  File "/root/test长袖善舞/venv/lib/python3.10/site-packages/starlette/middleware/exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "/root/test长袖善舞/venv/lib/python3.10/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "/root/test长袖善舞/venv/lib/python3.10/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "/root/test长袖善舞/venv/lib/python3.10/site-packages/fastapi/middleware/asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "/root/test长袖善舞/venv/lib/python3.10/site-packages/starlette/routing.py", line 716, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/root/test长袖善舞/venv/lib/python3.10/site-packages/starlette/routing.py", line 736, in app
+    await route.handle(scope, receive, send)
+  File "/root/test长袖善舞/venv/lib/python3.10/site-packages/starlette/routing.py", line 290, in handle
+    await self.app(scope, receive, send)
+  File "/root/test长袖善舞/venv/lib/python3.10/site-packages/fastapi/routing.py", line 115, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "/root/test长袖善舞/venv/lib/python3.10/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "/root/test长袖善舞/venv/lib/python3.10/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "/root/test长袖善舞/venv/lib/python3.10/site-packages/fastapi/routing.py", line 101, in app
+    response = await f(request)
+  File "/root/test长袖善舞/venv/lib/python3.10/site-packages/fastapi/routing.py", line 355, in app
+    raw_response = await run_endpoint_function(
+  File "/root/test长袖善舞/venv/lib/python3.10/site-packages/fastapi/routing.py", line 243, in run_endpoint_function
+    return await dependant.call(**values)
+  File "/root/test长袖善舞/main.py", line 981, in check_email_status
+    "email_verified": bool(result.get('email_verified', 0)),
+AttributeError: 'sqlite3.Row' object has no attribute 'get'
+INFO:     127.0.0.1:33328 - "POST /api/auth/register-with-email HTTP/1.1" 200 OK
+INFO:     36.21.228.3:17823 - "GET /reset-password?token=suHA7VjokcgsOWVk5MGltjf8odTFoi3aQyDPfUlqjOE HTTP/1.1" 200 OK
+INFO:     36.21.228.3:17823 - "GET /favicon.ico HTTP/1.1" 200 OK
+INFO:     36.21.228.3:17948 - "GET /reset-password?token=suHA7VjokcgsOWVk5MGltjf8odTFoi3aQyDPfUlqjOE HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52640 - "POST /api/auth/login HTTP/1.1" 403 Forbidden
+INFO:     36.21.228.3:17948 - "GET /favicon.ico HTTP/1.1" 206 Partial Content
+INFO:     36.21.228.3:17948 - "GET /favicon.ico HTTP/1.1" 206 Partial Content
+INFO:     36.21.228.3:17834 - "GET /api/auth/verify-email?token=Cn3ULGBPObg9JzUGs2WJe0ycNWvf-7v1jBRoFWm94nM HTTP/1.1" 200 OK
+INFO:     36.21.228.3:17834 - "GET /favicon.ico HTTP/1.1" 206 Partial Content
+INFO:     36.21.228.3:17834 - "GET /favicon.ico HTTP/1.1" 206 Partial Content
+INFO:     127.0.0.1:51096 - "POST /api/auth/login HTTP/1.1" 200 OK
+INFO:     36.21.228.3:17959 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51112 - "GET /api/contacts?username=test HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51116 - "GET /api/auth/check-email-status?username=test HTTP/1.1" 500 Internal Server Error
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "/root/test长袖善舞/venv/lib/python3.10/site-packages/uvicorn/protocols/http/h11_impl.py", line 410, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+  File "/root/test长袖善舞/venv/lib/python3.10/site-packages/uvicorn/middleware/proxy_headers.py", line 60, in __call__
+    return await self.app(scope, receive, send)
+  File "/root/test长袖善舞/venv/lib/python3.10/site-packages/fastapi/applications.py", line 1135, in __call__
+    await super().__call__(scope, receive, send)
+  File "/root/test长袖善舞/venv/lib/python3.10/site-packages/starlette/applications.py", line 107, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/root/test长袖善舞/venv/lib/python3.10/site-packages/starlette/middleware/errors.py", line 186, in __call__
+    raise exc
+  File "/root/test长袖善舞/venv/lib/python3.10/site-packages/starlette/middleware/errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File "/root/test长袖善舞/venv/lib/python3.10/site-packages/starlette/middleware/cors.py", line 85, in __call__
+    await self.app(scope, receive, send)
+  File "/root/test长袖善舞/venv/lib/python3.10/site-packages/starlette/middleware/exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "/root/test长袖善舞/venv/lib/python3.10/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "/root/test长袖善舞/venv/lib/python3.10/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "/root/test长袖善舞/venv/lib/python3.10/site-packages/fastapi/middleware/asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "/root/test长袖善舞/venv/lib/python3.10/site-packages/starlette/routing.py", line 716, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/root/test长袖善舞/venv/lib/python3.10/site-packages/starlette/routing.py", line 736, in app
+    await route.handle(scope, receive, send)
+  File "/root/test长袖善舞/venv/lib/python3.10/site-packages/starlette/routing.py", line 290, in handle
+    await self.app(scope, receive, send)
+  File "/root/test长袖善舞/venv/lib/python3.10/site-packages/fastapi/routing.py", line 115, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "/root/test长袖善舞/venv/lib/python3.10/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "/root/test长袖善舞/venv/lib/python3.10/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "/root/test长袖善舞/venv/lib/python3.10/site-packages/fastapi/routing.py", line 101, in app
+    response = await f(request)
+  File "/root/test长袖善舞/venv/lib/python3.10/site-packages/fastapi/routing.py", line 355, in app
+    raw_response = await run_endpoint_function(
+  File "/root/test长袖善舞/venv/lib/python3.10/site-packages/fastapi/routing.py", line 243, in run_endpoint_function
+    return await dependant.call(**values)
+  File "/root/test长袖善舞/main.py", line 981, in check_email_status
+    "email_verified": bool(result.get('email_verified', 0)),
+AttributeError: 'sqlite3.Row' object has no attribute 'get'
+INFO:     36.21.228.3:17959 - "GET /assets/index-DFWOuba2.css HTTP/1.1" 200 OK
+INFO:     36.21.228.3:17838 - "GET /assets/index-DmROkrnf.js HTTP/1.1" 200 OK
+INFO:     36.21.228.3:17967 - "GET /favicon.ico HTTP/1.1" 206 Partial Content
+INFO:     36.21.228.3:17967 - "GET /favicon.ico HTTP/1.1" 206 Partial Content
+INFO:     127.0.0.1:50230 - "POST /api/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50236 - "POST /api/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50246 - "GET /api/contacts?username=zhiangni@163.com HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50252 - "GET /api/auth/check-email-status?username=zhiangni@163.com HTTP/1.1" 500 Internal Server Error
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "/root/test长袖善舞/venv/lib/python3.10/site-packages/uvicorn/protocols/http/h11_impl.py", line 410, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+  File "/root/test长袖善舞/venv/lib/python3.10/site-packages/uvicorn/middleware/proxy_headers.py", line 60, in __call__
+    return await self.app(scope, receive, send)
+  File "/root/test长袖善舞/venv/lib/python3.10/site-packages/fastapi/applications.py", line 1135, in __call__
+    await super().__call__(scope, receive, send)
+  File "/root/test长袖善舞/venv/lib/python3.10/site-packages/starlette/applications.py", line 107, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/root/test长袖善舞/venv/lib/python3.10/site-packages/starlette/middleware/errors.py", line 186, in __call__
+    raise exc
+  File "/root/test长袖善舞/venv/lib/python3.10/site-packages/starlette/middleware/errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File "/root/test长袖善舞/venv/lib/python3.10/site-packages/starlette/middleware/cors.py", line 85, in __call__
+    await self.app(scope, receive, send)
+  File "/root/test长袖善舞/venv/lib/python3.10/site-packages/starlette/middleware/exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "/root/test长袖善舞/venv/lib/python3.10/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "/root/test长袖善舞/venv/lib/python3.10/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "/root/test长袖善舞/venv/lib/python3.10/site-packages/fastapi/middleware/asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "/root/test长袖善舞/venv/lib/python3.10/site-packages/starlette/routing.py", line 716, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/root/test长袖善舞/venv/lib/python3.10/site-packages/starlette/routing.py", line 736, in app
+    await route.handle(scope, receive, send)
+  File "/root/test长袖善舞/venv/lib/python3.10/site-packages/starlette/routing.py", line 290, in handle
+    await self.app(scope, receive, send)
+  File "/root/test长袖善舞/venv/lib/python3.10/site-packages/fastapi/routing.py", line 115, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "/root/test长袖善舞/venv/lib/python3.10/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "/root/test长袖善舞/venv/lib/python3.10/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "/root/test长袖善舞/venv/lib/python3.10/site-packages/fastapi/routing.py", line 101, in app
+    response = await f(request)
+  File "/root/test长袖善舞/venv/lib/python3.10/site-packages/fastapi/routing.py", line 355, in app
+    raw_response = await run_endpoint_function(
+  File "/root/test长袖善舞/venv/lib/python3.10/site-packages/fastapi/routing.py", line 243, in run_endpoint_function
+    return await dependant.call(**values)
+  File "/root/test长袖善舞/main.py", line 981, in check_email_status
+    "email_verified": bool(result.get('email_verified', 0)),
+AttributeError: 'sqlite3.Row' object has no attribute 'get'
+INFO:     127.0.0.1:39854 - "GET /api/chat/history?username=zhiangni@163.com HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39868 - "GET /api/chat/stream?username=zhiangni%40163.com&message=%E4%BD%A0%E5%A5%BD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42092 - "GET /api/schedule?username=zhiangni@163.com&days=365 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42096 - "GET /api/contacts?username=zhiangni@163.com HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42102 - "GET /api/contacts?username=zhiangni@163.com HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42114 - "GET /api/contacts?username=zhiangni@163.com HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42124 - "GET /api/schedule?username=zhiangni@163.com&days=365 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42136 - "GET /api/contacts?username=zhiangni@163.com HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42138 - "GET /api/schedule?username=zhiangni@163.com&days=365 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42140 - "GET /api/contacts?username=zhiangni@163.com HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42142 - "GET /api/contacts?username=zhiangni@163.com HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42148 - "GET /api/contacts?username=zhiangni@163.com HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42162 - "GET /api/schedule?username=zhiangni@163.com&days=365 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42164 - "GET /api/contacts?username=zhiangni@163.com HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42166 - "GET /api/schedule?username=zhiangni@163.com&days=365 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42170 - "GET /api/contacts?username=zhiangni@163.com HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46684 - "POST /api/auth/forgot-password HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54326 - "POST /api/auth/forgot-password HTTP/1.1" 200 OK
+INFO:     36.21.228.3:17819 - "GET /reset-password?token=pwBIOwfsYTpE2l7w6HnWBL49GMIuEpqLc8Lpo24OzhU HTTP/1.1" 200 OK
+INFO:     36.21.228.3:17819 - "GET /favicon.ico HTTP/1.1" 206 Partial Content
+INFO:     36.21.228.3:17819 - "GET /favicon.ico HTTP/1.1" 206 Partial Content
+INFO:     36.21.228.3:17931 - "POST /api/auth/reset-password HTTP/1.1" 200 OK
+INFO:     36.21.228.3:17931 - "GET / HTTP/1.1" 200 OK
+INFO:     36.21.228.3:17931 - "GET /assets/index-DFWOuba2.css HTTP/1.1" 206 Partial Content
+INFO:     36.21.228.3:17823 - "GET /assets/index-DmROkrnf.js HTTP/1.1" 206 Partial Content
+INFO:     36.21.228.3:17931 - "GET /assets/index-DFWOuba2.css HTTP/1.1" 206 Partial Content
+INFO:     36.21.228.3:17823 - "GET /assets/index-DmROkrnf.js HTTP/1.1" 206 Partial Content
