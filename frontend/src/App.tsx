@@ -303,48 +303,12 @@ function LandingPage({ onGetStarted, darkMode, }: { onGetStarted: () => void; da
 }
 // ==================== Auth Page ====================
 function AuthPage({ onLogin, darkMode, setDarkMode, fontSize, onBack, onHome }: { onLogin: (user: User) => void; darkMode: boolean; setDarkMode: (v: boolean) => void; fontSize: FontSize; onBack: () => void; onHome: () => void }) {
-  console.log('AuthPage rendering', { onBack, onHome });
   const [isLogin, setIsLogin] = useState(true);
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const fs = fontSizeClasses[fontSize];
-
-  useEffect(() => {
-    console.log('AuthPage mounted', { onBack, onHome });
-  }, [onBack, onHome]);
-
-  const backButtonRef = useRef<HTMLButtonElement>(null);
-  const homeButtonRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    const backButton = backButtonRef.current;
-    const homeButton = homeButtonRef.current;
-    console.log('AuthPage buttons refs:', backButton, homeButton);
-    if (!backButton || !homeButton) return;
-
-    const handleBackClick = (e: Event) => {
-      console.log('Native back button click');
-      e.stopPropagation();
-      e.preventDefault();
-      onBack();
-    };
-    const handleHomeClick = (e: Event) => {
-      console.log('Native home button click');
-      e.stopPropagation();
-      e.preventDefault();
-      onHome();
-    };
-
-    backButton.addEventListener('click', handleBackClick, { capture: true });
-    homeButton.addEventListener('click', handleHomeClick, { capture: true });
-
-    return () => {
-      backButton.removeEventListener('click', handleBackClick, { capture: true });
-      homeButton.removeEventListener('click', handleHomeClick, { capture: true });
-    };
-  }, [onBack, onHome]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -396,13 +360,11 @@ function AuthPage({ onLogin, darkMode, setDarkMode, fontSize, onBack, onHome }: 
       </div>
 
       {/* Back Button, Home Button & Theme Toggle */}
-      <div className="absolute top-6 left-6 z-10 flex gap-3">
+      <div className="absolute top-6 left-6 z-20 flex gap-3">
         <button
-          onClick={() => { alert('返回按钮被点击'); console.log('返回按钮被点击'); onBack(); }}
-          onMouseDown={() => console.log('返回按钮 mouse down')}
+          type="button"
+          onClick={onBack}
           className={`p-3 rounded-xl cursor-pointer transition-all duration-300 flex items-center gap-2 ${darkMode ? 'bg-gray-800/50 hover:bg-gray-700/50' : 'bg-white/50 hover:bg-white/80 shadow-lg'} backdrop-blur-sm`}
-          style={{ pointerEvents: 'auto' }}
-          ref={backButtonRef}
         >
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
@@ -410,11 +372,9 @@ function AuthPage({ onLogin, darkMode, setDarkMode, fontSize, onBack, onHome }: 
           <span className="text-sm">返回</span>
         </button>
         <button
-          onClick={() => { alert('主页按钮被点击'); console.log('主页按钮被点击'); onHome(); }}
-          onMouseDown={() => console.log('主页按钮 mouse down')}
+          type="button"
+          onClick={onHome}
           className={`p-3 rounded-xl cursor-pointer transition-all duration-300 flex items-center gap-2 ${darkMode ? 'bg-gray-800/50 hover:bg-gray-700/50' : 'bg-white/50 hover:bg-white/80 shadow-lg'} backdrop-blur-sm`}
-          style={{ pointerEvents: 'auto' }}
-          ref={homeButtonRef}
         >
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
@@ -422,8 +382,9 @@ function AuthPage({ onLogin, darkMode, setDarkMode, fontSize, onBack, onHome }: 
           <span className="text-sm">主页</span>
         </button>
       </div>
-      <div className="absolute top-6 right-6 z-10 flex gap-3">
+      <div className="absolute top-6 right-6 z-20 flex gap-3">
         <button
+          type="button"
           onClick={() => setDarkMode(!darkMode)}
           className={`p-3 rounded-xl transition-all duration-300 ${darkMode ? 'bg-gray-800/50 hover:bg-gray-700/50' : 'bg-white/50 hover:bg-white/80 shadow-lg'} backdrop-blur-sm`}
         >
