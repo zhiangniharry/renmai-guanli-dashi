@@ -452,12 +452,12 @@ async def complete_schedule(schedule_id: int, username: str, chat_content: str =
     # Create a new schedule task for next contact if next_contact_date is provided
     if next_contact_date and next_action_plan:
         # Determine priority from the original task
-        priority = task.get('priority', '普通')
+        priority = task['priority'] if task['priority'] else '普通'
         # Create a new schedule entry
         cursor.execute(
-            """INSERT INTO schedule (date, content, priority, status, repeat_type) 
+            """INSERT INTO schedule (date, content, priority, status, repeat_type)
                VALUES (?, ?, ?, '待办', '')""",
-            (next_contact_date, 
+            (next_contact_date,
              f"Follow up with {contact_name}: {next_action_plan}" if contact_name else next_action_plan,
              priority)
         )
@@ -479,11 +479,11 @@ async def complete_schedule(schedule_id: int, username: str, chat_content: str =
         if next_date:
             # Fix: use 'content' instead of 'task'
             cursor.execute(
-                """INSERT INTO schedule (date, content, priority, status, repeat_type) 
+                """INSERT INTO schedule (date, content, priority, status, repeat_type)
                    VALUES (?, ?, ?, '待办', ?)""",
-                (next_date.isoformat(), 
-                 task['content'], 
-                 task.get('priority', '普通'), 
+                (next_date.isoformat(),
+                 task['content'],
+                 task['priority'] if task['priority'] else '普通',
                  task['repeat_type'])
             )
     

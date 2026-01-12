@@ -1,12 +1,29 @@
-INFO:     Started server process [3336239]
+INFO:     Started server process [3952307]
 INFO:     Waiting for application startup.
 INFO:     Application startup complete.
 INFO:     Uvicorn running on http://0.0.0.0:8515 (Press CTRL+C to quit)
-INFO:     127.0.0.1:49558 - "GET /api/contacts?username=zhiangni@163.com HTTP/1.1" 200 OK
-INFO:     127.0.0.1:49560 - "GET /api/chat/history?username=zhiangni@163.com HTTP/1.1" 200 OK
-INFO:     127.0.0.1:59948 - "PUT /api/contacts/48?username=zhiangni@163.com HTTP/1.1" 200 OK
-INFO:     127.0.0.1:59952 - "GET /api/contacts?username=zhiangni@163.com HTTP/1.1" 200 OK
-INFO:     127.0.0.1:47048 - "PUT /api/contacts/57?username=zhiangni@163.com HTTP/1.1" 200 OK
-INFO:     127.0.0.1:47064 - "GET /api/contacts?username=zhiangni@163.com HTTP/1.1" 200 OK
-INFO:     127.0.0.1:35278 - "GET /api/chat/stream?username=zhiangni%40163.com&message=%E4%B8%8B%E5%91%A8%E8%A6%81%E8%81%94%E7%B3%BB%E4%B8%80%E4%B8%8Bphillip HTTP/1.1" 200 OK
-INFO:     127.0.0.1:35796 - "GET /api/chat/stream?username=zhiangni%40163.com&message=2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53530 - "GET /api/contacts?username=test HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53542 - "GET /api/contacts?username=test HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53554 - "GET /api/schedule?username=test&days=365 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34796 - "POST /api/schedule/55/complete?username=test&chat_content=fas&next_action_plan=asf&contact_name=%E7%8E%8B%E6%94%BE&next_contact_date=2026-04-12 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34808 - "GET /api/contacts?username=test HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34822 - "GET /api/schedule?username=test&days=365 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34824 - "GET /api/contacts?username=test HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40958 - "GET /api/contacts?username=test HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40962 - "GET /api/schedule?username=test&days=365 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40968 - "GET /api/contacts?username=test HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40972 - "GET /api/schedule?username=test&days=365 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40986 - "GET /api/contacts?username=test HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40988 - "GET /api/contacts?username=test HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41000 - "GET /api/contacts?username=test HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41012 - "GET /api/schedule?username=test&days=365 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41024 - "GET /api/contacts?username=test HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41034 - "GET /api/contacts?username=test HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41036 - "GET /api/schedule?username=test&days=365 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41044 - "GET /api/contacts?username=test HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41054 - "GET /api/contacts?username=test HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41070 - "GET /api/schedule?username=test&days=365 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41072 - "GET /api/contacts?username=test HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41074 - "GET /api/contacts?username=test HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41082 - "GET /api/schedule?username=test&days=365 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41092 - "GET /api/contacts?username=test HTTP/1.1" 200 OK

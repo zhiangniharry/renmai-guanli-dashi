@@ -54,8 +54,15 @@ async function api(endpoint: string, options: RequestInit = {}) {
     },
   });
   if (!response.ok) {
-    const error = await response.json();
-    throw new Error(error.detail || 'API Error');
+    let errorMessage = 'API Error';
+    try {
+      const error = await response.json();
+      errorMessage = error.detail || errorMessage;
+    } catch {
+      // If response is not JSON, use status text
+      errorMessage = await response.text() || response.statusText;
+    }
+    throw new Error(errorMessage);
   }
   return response.json();
 }
@@ -84,6 +91,25 @@ export default function App() {
     localStorage.setItem("fontSize", fontSize);
   }, [fontSize]);
 
+  useEffect(() => {
+    console.log('App state:', { showLanding, user: user?.username });
+  }, [showLanding, user]);
+
+  useEffect(() => {
+    const handleError = (event: ErrorEvent) => {
+      console.error('Global error:', event.error);
+    };
+    const handleRejection = (event: PromiseRejectionEvent) => {
+      console.error('Unhandled rejection:', event.reason);
+    };
+    window.addEventListener('error', handleError);
+    window.addEventListener('unhandledrejection', handleRejection);
+    return () => {
+      window.removeEventListener('error', handleError);
+      window.removeEventListener('unhandledrejection', handleRejection);
+    };
+  }, []);
+
   const handleLogin = (userData: User) => {
     setUser(userData);
     localStorage.setItem("user", JSON.stringify(userData));
@@ -97,6 +123,7 @@ export default function App() {
   };
 
   const handleHome = () => {
+    console.log('handleHome called');
     setShowLanding(true);
   };
 
@@ -136,7 +163,7 @@ export default function App() {
           darkMode={darkMode} 
           setDarkMode={setDarkMode} 
           fontSize={fontSize} 
-          onBack={() => setShowLanding(true)} 
+          onBack={() => { console.log('onBack called'); setShowLanding(true); }}
           onHome={handleHome} 
         />
       )}
@@ -276,12 +303,48 @@ function LandingPage({ onGetStarted, darkMode, }: { onGetStarted: () => void; da
 }
 // ==================== Auth Page ====================
 function AuthPage({ onLogin, darkMode, setDarkMode, fontSize, onBack, onHome }: { onLogin: (user: User) => void; darkMode: boolean; setDarkMode: (v: boolean) => void; fontSize: FontSize; onBack: () => void; onHome: () => void }) {
+  console.log('AuthPage rendering', { onBack, onHome });
   const [isLogin, setIsLogin] = useState(true);
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const fs = fontSizeClasses[fontSize];
+
+  useEffect(() => {
+    console.log('AuthPage mounted', { onBack, onHome });
+  }, [onBack, onHome]);
+
+  const backButtonRef = useRef<HTMLButtonElement>(null);
+  const homeButtonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    const backButton = backButtonRef.current;
+    const homeButton = homeButtonRef.current;
+    console.log('AuthPage buttons refs:', backButton, homeButton);
+    if (!backButton || !homeButton) return;
+
+    const handleBackClick = (e: Event) => {
+      console.log('Native back button click');
+      e.stopPropagation();
+      e.preventDefault();
+      onBack();
+    };
+    const handleHomeClick = (e: Event) => {
+      console.log('Native home button click');
+      e.stopPropagation();
+      e.preventDefault();
+      onHome();
+    };
+
+    backButton.addEventListener('click', handleBackClick, { capture: true });
+    homeButton.addEventListener('click', handleHomeClick, { capture: true });
+
+    return () => {
+      backButton.removeEventListener('click', handleBackClick, { capture: true });
+      homeButton.removeEventListener('click', handleHomeClick, { capture: true });
+    };
+  }, [onBack, onHome]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -335,8 +398,11 @@ function AuthPage({ onLogin, darkMode, setDarkMode, fontSize, onBack, onHome }: 
       {/* Back Button, Home Button & Theme Toggle */}
       <div className="absolute top-6 left-6 z-10 flex gap-3">
         <button
-          onClick={onBack}
-          className={`p-3 rounded-xl transition-all duration-300 flex items-center gap-2 ${darkMode ? 'bg-gray-800/50 hover:bg-gray-700/50' : 'bg-white/50 hover:bg-white/80 shadow-lg'} backdrop-blur-sm`}
+          onClick={() => { alert('返回按钮被点击'); console.log('返回按钮被点击'); onBack(); }}
+          onMouseDown={() => console.log('返回按钮 mouse down')}
+          className={`p-3 rounded-xl cursor-pointer transition-all duration-300 flex items-center gap-2 ${darkMode ? 'bg-gray-800/50 hover:bg-gray-700/50' : 'bg-white/50 hover:bg-white/80 shadow-lg'} backdrop-blur-sm`}
+          style={{ pointerEvents: 'auto' }}
+          ref={backButtonRef}
         >
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
@@ -344,8 +410,11 @@ function AuthPage({ onLogin, darkMode, setDarkMode, fontSize, onBack, onHome }: 
           <span className="text-sm">返回</span>
         </button>
         <button
-          onClick={onHome}
-          className={`p-3 rounded-xl transition-all duration-300 flex items-center gap-2 ${darkMode ? 'bg-gray-800/50 hover:bg-gray-700/50' : 'bg-white/50 hover:bg-white/80 shadow-lg'} backdrop-blur-sm`}
+          onClick={() => { alert('主页按钮被点击'); console.log('主页按钮被点击'); onHome(); }}
+          onMouseDown={() => console.log('主页按钮 mouse down')}
+          className={`p-3 rounded-xl cursor-pointer transition-all duration-300 flex items-center gap-2 ${darkMode ? 'bg-gray-800/50 hover:bg-gray-700/50' : 'bg-white/50 hover:bg-white/80 shadow-lg'} backdrop-blur-sm`}
+          style={{ pointerEvents: 'auto' }}
+          ref={homeButtonRef}
         >
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
@@ -1572,30 +1641,50 @@ function SchedulePanel({ user, darkMode, fontSize }: { user: User; darkMode: boo
     }
   };
 
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
   const handleInteractionConfirm = async () => {
     if (!interactionModal.scheduleId) return;
     
+    console.log('🔍 DEBUG: handleInteractionConfirm called', { isSubmitting, interactionData, contactName: interactionModal.contactName });
+    
+    if (isSubmitting) {
+      console.log('⚠️ Already submitting, ignoring click');
+      return;
+    }
+    
+    setIsSubmitting(true);
+    
     try {
-      // Build query parameters
+      // Build query parameters - include contact_name
       const params = new URLSearchParams({
         username: user.username,
         chat_content: interactionData.chatSummary,
         next_action_plan: interactionData.nextActionPlan,
+        contact_name: interactionModal.contactName,
       });
       // Add next_contact_date if provided
       if (interactionData.nextContactDate) {
         params.append('next_contact_date', interactionData.nextContactDate);
       }
       
+      console.log('📤 Sending API request with params:', params.toString());
+      
       await api(`/schedule/${interactionModal.scheduleId}/complete?${params.toString()}`, {
         method: 'POST',
       });
+      
+      console.log('✅ API request successful');
+      
       setInteractionModal({ show: false, scheduleId: null, contactName: '', taskContent: '' });
       fetchSchedules();
       // Refresh contacts to show updated information
       fetchContacts();
-    } catch (err) {
-      console.error(err);
+    } catch (err: any) {
+      console.error('❌ Error in handleInteractionConfirm:', err);
+      alert(`提交失败: ${err.message}`);
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -1871,10 +1960,14 @@ function SchedulePanel({ user, darkMode, fontSize }: { user: User; darkMode: boo
                 标注完成不设置待办
               </button>
               <button
-                onClick={handleInteractionConfirm}
-                className={`flex-1 py-3 rounded-xl font-semibold ${fs.sm} bg-gradient-to-r from-indigo-500 to-purple-500 text-white`}
+                onClick={() => {
+                  console.log('🖱️ 确定 button clicked', { isSubmitting, interactionData });
+                  handleInteractionConfirm();
+                }}
+                disabled={isSubmitting}
+                className={`flex-1 py-3 rounded-xl font-semibold ${fs.sm} bg-gradient-to-r from-indigo-500 to-purple-500 text-white disabled:opacity-50 disabled:cursor-not-allowed`}
               >
-                确定
+                {isSubmitting ? '提交中...' : '确定'}
               </button>
             </div>
           </div>
