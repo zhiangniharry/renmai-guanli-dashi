@@ -181,95 +181,56 @@ def verify_token(token: str) -> Optional[str]:
         return result['username']
     return None
 
-# ==================== Email Helpers ====================
-import resend
-resend.api_key = "re_LN19Hn13_K27EHzJ1xtMXfrmrT8JQftaT"
+# ==================== Email Helpers (本地模式：打印到日志，不发真实邮件) ====================
+# 如需启用真实邮件，填写下方 SMTP 配置或设置 RESEND_API_KEY 环境变量
+EMAIL_ENABLED = os.environ.get("EMAIL_ENABLED", "false").lower() == "true"
+
+def _send_email(to_email: str, subject: str, html_content: str):
+    """发送邮件（本地模式打印到控制台）"""
+    if EMAIL_ENABLED and os.environ.get("RESEND_API_KEY"):
+        try:
+            import resend
+            resend.api_key = os.environ["RESEND_API_KEY"]
+            resend.Emails.send({
+                "from": os.environ.get("EMAIL_FROM", "noreply@example.com"),
+                "to": to_email,
+                "subject": subject,
+                "html": html_content,
+            })
+            return True
+        except Exception as e:
+            print(f"[Email] 发送失败: {e}")
+            return False
+    else:
+        # 本地模式：打印到控制台
+        print(f"\n{'='*60}")
+        print(f"[Email] 📧 本地模式 - 邮件内容预览")
+        print(f"  收件人: {to_email}")
+        print(f"  主题: {subject}")
+        print(f"{'='*60}\n")
+        return True
 
 def send_verification_email(to_email: str, token: str):
-    """发送邮箱验证邮件"""
-    verify_url = f"http://49.235.104.253:8515/api/auth/verify-email?token={token}"
-    try:
-        resend.Emails.send({
-            "from": "noreply@relationshipmaster.top",
-            "to": to_email,
-            "subject": "验证您的邮箱 - 人脉管理大师",
-            "html": f"""
-            <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e0e0e0; border-radius: 10px;">
-                <div style="text-align: center; margin-bottom: 30px;">
-                    <h1 style="color: #6366f1; margin: 0;">人脉管理大师</h1>
-                    <p style="color: #6b7280; margin-top: 5px;">AI-Powered Relationship Management</p>
-                </div>
-                
-                <h2 style="color: #374151;">欢迎注册人脉管理大师！</h2>
-                <p style="color: #4b5563; line-height: 1.6;">
-                    请点击下面的按钮验证您的邮箱地址，以完成注册流程。
-                </p>
-                
-                <div style="text-align: center; margin: 40px 0;">
-                    <a href="{verify_url}" style="display: inline-block; background: linear-gradient(135deg, #6366f1, #8b5cf6); color: white; padding: 14px 32px; text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 16px;">
-                        验证邮箱地址
-                    </a>
-                </div>
-                
-                <p style="color: #6b7280; font-size: 14px; line-height: 1.5;">
-                    如果按钮无法点击，您也可以复制以下链接到浏览器地址栏：<br>
-                    <a href="{verify_url}" style="color: #6366f1; word-break: break-all;">{verify_url}</a>
-                </p>
-                
-                <div style="margin-top: 40px; padding-top: 20px; border-top: 1px solid #e5e7eb; color: #9ca3af; font-size: 12px;">
-                    <p>此链接将在24小时后失效。</p>
-                    <p>如果您没有注册人脉管理大师，请忽略此邮件。</p>
-                </div>
-            </div>
-            """
-        })
-        return True
-    except Exception as e:
-        print(f"发送验证邮件失败: {e}")
-        return False
+    """发送邮箱验证邮件（本地模式预览）"""
+    verify_url = f"http://localhost:8515/api/auth/verify-email?token={token}"
+    _send_email(to_email, "验证您的邮箱 - 人脉管理大师", f"""
+    <h2>欢迎注册人脉管理大师！</h2>
+    <p>请点击以下链接验证您的邮箱地址：</p>
+    <a href="{verify_url}">{verify_url}</a>
+    <p style="color:#666;font-size:12px;">（本地模式下请访问上述链接完成验证）</p>
+    """)
+    return True
 
 def send_reset_password_email(to_email: str, token: str):
-    """发送重置密码邮件"""
-    reset_url = f"http://49.235.104.253:8515/reset-password?token={token}"
-    try:
-        resend.Emails.send({
-            "from": "noreply@relationshipmaster.top",
-            "to": to_email,
-            "subject": "重置密码 - 人脉管理大师",
-            "html": f"""
-            <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e0e0e0; border-radius: 10px;">
-                <div style="text-align: center; margin-bottom: 30px;">
-                    <h1 style="color: #6366f1; margin: 0;">人脉管理大师</h1>
-                    <p style="color: #6b7280; margin-top: 5px;">AI-Powered Relationship Management</p>
-                </div>
-                
-                <h2 style="color: #374151;">重置您的密码</h2>
-                <p style="color: #4b5563; line-height: 1.6;">
-                    我们收到了您重置密码的请求。请点击下面的按钮设置新密码。
-                </p>
-                
-                <div style="text-align: center; margin: 40px 0;">
-                    <a href="{reset_url}" style="display: inline-block; background: linear-gradient(135deg, #6366f1, #8b5cf6); color: white; padding: 14px 32px; text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 16px;">
-                        重置密码
-                    </a>
-                </div>
-                
-                <p style="color: #6b7280; font-size: 14px; line-height: 1.5;">
-                    如果按钮无法点击，您也可以复制以下链接到浏览器地址栏：<br>
-                    <a href="{reset_url}" style="color: #6366f1; word-break: break-all;">{reset_url}</a>
-                </p>
-                
-                <div style="margin-top: 40px; padding-top: 20px; border-top: 1px solid #e5e7eb; color: #9ca3af; font-size: 12px;">
-                    <p>此链接将在1小时后失效。</p>
-                    <p>如果您没有请求重置密码，请忽略此邮件。</p>
-                </div>
-            </div>
-            """
-        })
-        return True
-    except Exception as e:
-        print(f"发送重置密码邮件失败: {e}")
-        return False
+    """发送重置密码邮件（本地模式预览）"""
+    reset_url = f"http://localhost:8515/reset-password?token={token}"
+    _send_email(to_email, "重置密码 - 人脉管理大师", f"""
+    <h2>重置您的密码</h2>
+    <p>请点击以下链接设置新密码：</p>
+    <a href="{reset_url}">{reset_url}</a>
+    <p style="color:#666;font-size:12px;">（本地模式下请访问上述链接完成验证）</p>
+    """)
+    return True
 
 # ==================== User Database Helpers ====================
 def get_user_db_path(username: str) -> str:
